@@ -30,7 +30,7 @@
 html,body{background:var(--bg)}
 body{color:var(--ink);font:15px/1.45 var(--f-body);padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));padding-block:0 120px}
 body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset-top,0px);z-index:10;background:var(--bg)}
-.wrap{max-width:760px;margin:0 auto;display:flex;flex-direction:column;gap:14px}
+.wrap{max-width:760px;margin:0 auto;display:flex;flex-direction:column;gap:14px}.wrap>*{min-width:0}.wrap .wrap{width:100%}
 header.top{position:sticky;top:env(safe-area-inset-top,0px);z-index:5;background:var(--bg);padding-block:12px 10px;display:flex;flex-direction:column;gap:10px}
 header.top::after{content:"";position:absolute;left:0;right:0;bottom:0;height:3px;background:linear-gradient(90deg,var(--lins-azul) 0 82%,var(--lins-verde) 82% 100%)}
 .logoPlate{background:#ffffff;border-radius:8px;padding:14px 12px;display:flex;justify-content:center}
@@ -236,6 +236,11 @@ textarea{resize:vertical;min-height:64px}
         <button class="btn small primary" id="bAdmAddF">Adicionar funcionário</button>
         <p class="hint" id="admFErr" style="color:var(--err)"></p>
         <div class="tscroll"><table class="list" id="tAdmF"></table></div>
+      </section>
+      <section class="card">
+        <h2>E-mails por empresa <span id="admEmpMailSave"></span></h2>
+        <p class="hint">Quem recebe <b>cópia</b> de todo apontamento enviado por aquela empresa (por exemplo, o fiscal do contrato ou o e-mail da própria empresa). Vários e-mails: separe por vírgula. Salva ao sair do campo.</p>
+        <div class="tscroll"><table class="list" id="tAdmEmpMail"></table></div>
       </section>
       <section class="card">
         <h2>E-mails por setor <span id="admSetSave"></span></h2>
@@ -481,7 +486,18 @@ function renderSetores(){
   box.innerHTML = `<tr><th>Setor</th><th>E-mails (cópia)</th></tr>` + SETORES_LINS.map(([s,r])=>`<tr><td><b>${esc(s)}</b><br><span class="hint">${esc(r)}</span></td>
     <td><input data-adm-setor="${esc(s)}" value="${esc(em[s]||"")}" placeholder="ninguém por enquanto" style="min-height:38px" aria-label="E-mails do setor ${esc(s)}" autocomplete="off"></td></tr>`).join("");
 }
-async function carregarSetores(){ try{ const j=await admPost({acao:"setores", senha:ADM.senha}); ADM.setores = j.ok ? (j.setores||{}) : {}; if(!j.ok) $("admSetSave").innerHTML=`<span class="chip warn">Atualize o script do Google</span>`; }catch(e){ ADM.setores={}; } renderSetores(); }
+function renderEmailsEmp(){
+  const box=$("tAdmEmpMail"); if(!box) return; const em=ADM.emailsEmp||{};
+  box.innerHTML = `<tr><th>Empresa</th><th>E-mails (cópia)</th></tr>` + CAD.empresas.map(e=>`<tr><td><b>${esc(e.nome)}</b></td>
+    <td><input data-adm-emp-mail="${esc(e.nome)}" value="${esc(em[e.nome]||"")}" placeholder="ninguém por enquanto" style="min-height:38px" aria-label="E-mails da empresa ${esc(e.nome)}" autocomplete="off" inputmode="email"></td></tr>`).join("");
+}
+async function salvarEmailsEmp(){
+  const el=$("admEmpMailSave"); el.innerHTML=`<span class="chip info">Salvando…</span>`;
+  try{ const j=await admPost({acao:"salvarEmailsEmpresas", senha:ADM.senha, empresas:ADM.emailsEmp});
+    el.innerHTML = j.ok ? `<span class="chip ok">Salvo</span>` : `<span class="chip err">${j.erro==="senha incorreta"?"Senha incorreta":"Não salvou: atualize o script do Google"}</span>`; }
+  catch(e){ el.innerHTML=`<span class="chip err">Sem internet · não salvou</span>`; }
+}
+async function carregarSetores(){ try{ const j=await admPost({acao:"setores", senha:ADM.senha}); ADM.setores = j.ok ? (j.setores||{}) : {}; ADM.emailsEmp = j.ok ? (j.empresas||{}) : {}; renderEmailsEmp(); if(!j.ok) $("admSetSave").innerHTML=`<span class="chip warn">Atualize o script do Google</span>`; }catch(e){ ADM.setores={}; } renderSetores(); }
 async function salvarSetores(){
   const el=$("admSetSave"); el.innerHTML=`<span class="chip info">Salvando…</span>`;
   try{ const j=await admPost({acao:"salvarSetores", senha:ADM.senha, setores:ADM.setores});
@@ -492,11 +508,11 @@ function renderAdmin(){
   const on=!!ADM.senha; $("admLogin").hidden=on; $("admPanel").hidden=!on; if(!on) return;
   const re=$("relEmp"), atual=re.value; re.innerHTML=CAD.empresas.map(e=>`<option ${e.nome===atual?"selected":""}>${esc(e.nome)}</option>`).join("");
   if(!$("relDe").value){ const [a,b]=periodoPadrao(); $("relDe").value=a; $("relAte").value=b; }
-  if(!ADM.setores){ ADM.setores={}; carregarSetores(); } else renderSetores();
-  $("tAdmEmp").innerHTML = `<tr><th>Empresa</th><th>Link</th><th>Pessoas</th><th></th></tr>` + CAD.empresas.map(e=>`<tr>
-    <td><b>${esc(e.nome)}</b></td><td class="mono" style="user-select:all">#${esc(e.slug)}</td><td class="mono">${(CAD.funcionarios[e.nome]||[]).length}</td>
-    <td><div class="row"><button class="btn small" data-adm-sel="${esc(e.nome)}">Funcionários</button>
-    <button class="btn small ghost danger" data-adm-rme="${esc(e.nome)}">${ADM.conf==="e:"+e.nome?"Confirmar remoção":"Remover"}</button></div></td></tr>`).join("");
+  if(!ADM.setores){ ADM.setores={}; ADM.emailsEmp={}; carregarSetores(); } else { renderSetores(); renderEmailsEmp(); }
+  $("tAdmEmp").innerHTML = `<tr><th>Empresa</th><th>Link</th><th>Pessoas</th></tr>` + CAD.empresas.map(e=>`<tr>
+    <td><b>${esc(e.nome)}</b><div class="row" style="margin-top:8px"><button class="btn small" data-adm-sel="${esc(e.nome)}">Funcionários</button>
+    <button class="btn small ghost danger" data-adm-rme="${esc(e.nome)}">${ADM.conf==="e:"+e.nome?"Confirmar remoção":"Remover"}</button></div></td>
+    <td class="mono" style="user-select:all">#${esc(e.slug)}</td><td class="mono">${(CAD.funcionarios[e.nome]||[]).length}</td></tr>`).join("");
   const sel = ADM.sel && CAD.empresas.some(e=>e.nome===ADM.sel) ? ADM.sel : null;
   $("admFuncCard").hidden = !sel; if(!sel) return;
   const fs=[...(CAD.funcionarios[sel]||[])].sort((a,b)=>a.nome.localeCompare(b.nome,"pt"));
@@ -536,7 +552,7 @@ document.addEventListener("click", ev=>{
     case "bAdmin": tab="admin"; render(); break;
     case "bAdmBack": tab="apont"; S.empresa=null; render(); break;
     case "bRel": baixarPeriodo(); break;
-    case "bAdmOut": ADM.setores=null; ADM.senha=null; ADM.sel=null; tab="apont"; S.empresa=null; render(); fetchCad(); break;
+    case "bAdmOut": ADM.setores=null; ADM.emailsEmp=null; ADM.senha=null; ADM.sel=null; tab="apont"; S.empresa=null; render(); fetchCad(); break;
     case "bAdmEnter": admLogin(); break;
     case "bAdmAddEmp": admAddEmp(); break;
     case "bAdmAddF": admAddF(); break;
@@ -546,6 +562,9 @@ document.addEventListener("click", ev=>{
 });
 document.addEventListener("change", ev=>{
   const t=ev.target;
+  if(t.dataset && t.dataset.admEmpMail!==undefined){ const v=t.value.split(/[,;\s]+/).map(x=>x.trim()).filter(Boolean);
+    const bad=v.filter(x=>!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(x)); if(bad.length){ toast("E-mail inválido: "+bad.join(", ")); return; }
+    t.value=v.join(", "); (ADM.emailsEmp ||= {})[t.dataset.admEmpMail]=t.value; salvarEmailsEmp(); return; }
   if(t.dataset && t.dataset.admSetor!==undefined){ const v=t.value.split(/[,;\s]+/).map(x=>x.trim()).filter(Boolean);
     const bad=v.filter(x=>!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(x)); if(bad.length){ toast("E-mail inválido: "+bad.join(", ")); return; }
     t.value=v.join(", "); (ADM.setores ||= {})[t.dataset.admSetor]=t.value; salvarSetores(); return; }

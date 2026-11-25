@@ -29,6 +29,7 @@ const ABAS = {
          'VOLTA ALMOÇO', 'SAÍDA', 'TOTAL', 'ORDEM', 'SETOR', 'RESPONSÁVEL DO SETOR', 'DESCRIÇÃO SERVIÇOS', 'STATUS DA ORDEM', 'OBSERVAÇÃO',
          'ENCARREGADO', 'MOTIVO DO REENVIO', 'EQUIPE', 'INÍCIO ESPERA LT', 'FIM ESPERA LT', 'TEMPO ESPERA LT'],
   SETORES: ['SETOR', 'E-MAILS (CÓPIA)'],
+  EMAILS_EMPRESAS: ['EMPRESA', 'E-MAILS (CÓPIA)'],
   RASCUNHOS: ['EMPRESA', 'DATA', 'APARELHO', 'ID DO APARELHO', 'ATUALIZADO', 'TELA', 'ARQUIVO'],
   EMPRESAS: ['EMPRESA', 'LINK (#)'],
   FUNCIONARIOS: ['EMPRESA', 'COLABORADOR', 'MATRÍCULA']
@@ -59,11 +60,15 @@ function doPost(e) {
 
   if (p.acao === 'setores') {
     if (!senhaOk_(p.senha)) return resp({ ok: false, erro: 'senha incorreta' });
-    return resp({ ok: true, setores: lerSetores_() });
+    return resp({ ok: true, setores: lerSetores_(), empresas: lerMapa_('EMAILS_EMPRESAS') });
   }
   if (p.acao === 'salvarSetores') {
     if (!senhaOk_(p.senha)) return resp({ ok: false, erro: 'senha incorreta' });
     return comTrava_(() => { salvarSetores_(p.setores || {}); return { ok: true }; });
+  }
+  if (p.acao === 'salvarEmailsEmpresas') {
+    if (!senhaOk_(p.senha)) return resp({ ok: false, erro: 'senha incorreta' });
+    return comTrava_(() => { salvarMapa_('EMAILS_EMPRESAS', p.empresas || {}); return { ok: true }; });
   }
   if (p.acao === 'relatorio') {
     if (!senhaOk_(p.senha)) return resp({ ok: false, erro: 'senha incorreta' });
@@ -187,6 +192,19 @@ function copias_(p) {
   return lista.map(e => e.trim()).filter(e => /@/.test(e) && !vistos[e.toLowerCase()] && (vistos[e.toLowerCase()] = true)).join(',');
 }
 
+// abas de duas colunas (nome → e-mails)
+function lerMapa_(nomeAba) {
+  const aba = planilha_().getSheetByName(nomeAba), out = {};
+  if (aba && aba.getLastRow() > 1) aba.getRange(2, 1, aba.getLastRow() - 1, 2).getDisplayValues().forEach(r => { if (r[0]) out[r[0]] = r[1]; });
+  return out;
+}
+function salvarMapa_(nomeAba, m) {
+  const aba = planilha_().getSheetByName(nomeAba);
+  if (aba.getLastRow() > 1) aba.getRange(2, 1, aba.getLastRow() - 1, 2).clearContent();
+  const linhas = Object.keys(m).filter(s => String(m[s] || '').trim()).map(s => [s, String(m[s]).trim()]);
+  if (linhas.length) aba.getRange(2, 1, linhas.length, 2).setValues(linhas);
+}
+
 function lerSetores_() {
   const aba = planilha_().getSheetByName('SETORES'), out = {};
   if (aba.getLastRow() > 1) aba.getRange(2, 1, aba.getLastRow() - 1, 2).getDisplayValues().forEach(r => { if (r[0]) out[r[0]] = r[1]; });
@@ -262,9 +280,13 @@ function relatorio_(empresa, de, ate) {
       equipe: r[21], ltIni: r[22], ltFim: r[23], ltTempo: r[24] }));
 }
 
+// e-mails em cópia da empresa: os da Área do administrador (aba EMAILS_EMPRESAS) + os fixos em EMAILS_EXTRAS
 function extrasDe_(empresa) {
-  const k = Object.keys(EMAILS_EXTRAS).find(n => n.trim().toLowerCase() === String(empresa || '').trim().toLowerCase());
-  return k ? String(EMAILS_EXTRAS[k]).split(/[,;\s]+/).filter(e => /@/.test(e)).join(',') : '';
+  const alvo = String(empresa || '').trim().toLowerCase(), lista = [];
+  [EMAILS_EXTRAS, lerMapa_('EMAILS_EMPRESAS')].forEach(m => Object.keys(m).forEach(n => {
+    if (n.trim().toLowerCase() === alvo) lista.push.apply(lista, String(m[n]).split(/[,;\s]+/));
+  }));
+  return lista.filter(e => /@/.test(e)).join(',');
 }
 
 function senhaOk_(s) { return SENHA_MESTRE !== 'TROQUE_AQUI' && s === SENHA_MESTRE; }
