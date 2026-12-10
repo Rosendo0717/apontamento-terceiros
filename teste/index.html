@@ -341,15 +341,34 @@ function rascHTML(){
   const k=S.empresa+"|"+curDate; if(!rascAviso || rascAviso.key!==k) return "";
   const a=rascAviso, temLocal=temConteudo(S.dias[k]);
   const tit = a.tipo==="conflito" ? `Este dia foi alterado em outro aparelho (${esc(a.aparelhoNome||"outro aparelho")}) às ${hhmm(a.atualizado)}.`
-    : `Tem um apontamento de ${fmtD(curDate)} começado em outro aparelho (${esc(a.aparelhoNome||"outro aparelho")}, salvo às ${hhmm(a.atualizado)}, tela ${a.passo||2}).`;
+    : `Tem um apontamento de ${fmtD(curDate)} começado em outro aparelho (${esc(a.aparelhoNome||"outro aparelho")}, salvo às ${hhmm(a.atualizado)}, tela ${Math.min(Math.max(2, parseInt(a.passo,10)||2), 5)}).`;
   return `<section class="card" id="rascBox" style="border-color:var(--accent)"><h2>Continuar de outro aparelho</h2><p style="margin:0">${tit}</p>
     <p class="hint">As fotos não vêm junto: elas ficam no aparelho onde foram tiradas. Se continuar daqui, tire as fotos de novo na tela 4.</p>
     <div class="row"><button class="btn primary" data-rasc-usar>Continuar daqui</button>
     <button class="btn" data-rasc-manter>${temLocal?"Manter o que está neste aparelho":"Começar do zero neste aparelho"}</button></div></section>`;
 }
+/* segurança: o rascunho vem do servidor e pode ter sido alterado por outra pessoa.
+   Antes de usar, limpa tudo: ids e chaves só com letras/números, números viram números de verdade. */
+const RASC_NUM = new Set(["n","qtd","av","in","out","ltIni","ltFim","v"]);
+const RASC_ID = new Set(["id","eq","k"]);
+const idSeguro = v => typeof v==="string" && /^[\w-]{1,40}$/.test(v);
+function limparRascunho(x, fundo=0){
+  if(fundo>12) return null;
+  if(Array.isArray(x)) return x.slice(0,2000).map(v=>limparRascunho(v, fundo+1));
+  if(x===null || typeof x!=="object") return (typeof x==="string") ? x.slice(0,5000) : (typeof x==="number" ? (isFinite(x)?x:0) : (typeof x==="boolean" ? x : null));
+  const o={};
+  for(const [k,v] of Object.entries(x)){
+    if(k==="__proto__" || k==="constructor" || k==="prototype" || !/^[\w .\/:-]{1,60}$/.test(k)) continue; // chave estranha: descarta
+    if(RASC_ID.has(k)) { o[k] = idSeguro(v) ? v : (typeof v==="number" && isFinite(v) ? v : uid()); continue; }
+    if(RASC_NUM.has(k)) { if(v===null || v==="" || v===undefined){ o[k]=v??null; continue; } const n=Number(v); o[k] = isFinite(n) ? n : null; continue; }
+    o[k]=limparRascunho(v, fundo+1);
+  }
+  return o;
+}
 function usarRascunho(){
   const a=rascAviso, k=a.key, d=S.dias[k] ||= {linhas:[], status:{}, ordens:{}, envios:[], motivo:"", equipes:[], anexos:[], rdo:{clima:{}, cond:{}, parada:"", noite:false}, v:2};
-  let c={}; try{ c=JSON.parse(a.conteudo); }catch(e){ toast("Não consegui ler o rascunho."); return; }
+  let c={}; try{ c=limparRascunho(JSON.parse(a.conteudo)); }catch(e){ toast("Não consegui ler o rascunho."); return; }
+  if(!c || typeof c!=="object" || Array.isArray(c)){ toast("Não consegui ler o rascunho."); return; }
   Object.assign(d, {equipes:c.equipes||[], linhas:c.linhas||[], ordens:c.ordens||{}, status:c.status||{}, rdo:c.rdo||d.rdo, motivo:c.motivo||"", v:c.v||2});
   const ids=new Set(d.equipes.map(e=>e.id)); (d.anexos||[]).filter(x=>!ids.has(x.eq)).forEach(x=>idbDel("anexos",x.id)); d.anexos=(d.anexos||[]).filter(x=>ids.has(x.eq));
   if(c.enc) S.enc=c.enc; d.rascBase=a.atualizado; rascUlt[k]=a.conteudo; rascAviso=null;

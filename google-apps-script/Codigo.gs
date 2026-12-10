@@ -49,11 +49,15 @@ function doGet(e) {
 function doPost(e) {
   let p;
   try { p = JSON.parse(e.postData.contents); } catch (err) { return resp({ ok: false, erro: 'pedido inválido' }); }
-  if (p.chave !== CHAVE) return resp({ ok: false, erro: 'chave inválida' });
+  if (!p || typeof p !== 'object' || p.chave !== CHAVE) return resp({ ok: false, erro: 'chave inválida' });
 
-  if (p.acao === 'login') return resp(senhaOk_(p.senha) ? { ok: true } : { ok: false, erro: 'senha incorreta' });
+  if (p.acao === 'login') return resp(senhaOk_(p.senha) ? { ok: true } : { ok: false, erro: senhaBloqueada_() ? 'muitas tentativas' : 'senha incorreta' });
 
   // rascunho do dia: para continuar o preenchimento em outro aparelho (sem as fotos)
+  // (segurança) só empresas do cadastro
+  if (p.acao === 'rascunho' || p.acao === 'buscarRascunho' || p.acao === 'apagarRascunho') {
+    if (!empresaValida_(p.empresa)) return resp({ ok: false, erro: 'empresa inválida' });
+  }
   if (p.acao === 'rascunho') return comTrava_(() => salvarRascunho_(p));
   if (p.acao === 'buscarRascunho') return resp({ ok: true, rascunho: buscarRascunho_(p.empresa, p.data) });
   if (p.acao === 'apagarRascunho') return comTrava_(() => { apagarRascunho_(p.empresa, p.data); return { ok: true }; });
@@ -87,23 +91,38 @@ function doPost(e) {
 
 function receberEnvio_(p) {
   if (!p.id || !p.arquivo || !p.nomeArquivo) return { ok: false, erro: 'envio incompleto' };
+  // (segurança) empresa do cadastro, data no formato dd/mm/aaaa e limite de envios
+  if (!empresaValida_(p.empresa)) return { ok: false, erro: 'empresa inválida' };
+  if (!/^\d{2}\/\d{2}\/\d{4}$/.test(String(p.data || ''))) return { ok: false, erro: 'data inválida' };
+  if (!Array.isArray(p.linhas) || p.linhas.length > MAX_LINHAS) return { ok: false, erro: 'envio inválido' };
   const ss = planilha_();
   const reg = ss.getSheetByName('REGISTRO');
 
   // já recebido? (o formulário reenviou depois de cair a internet) → não manda de novo
   const ids = reg.getLastRow() > 1 ? reg.getRange(2, 2, reg.getLastRow() - 1, 1).getValues().map(r => r[0]) : [];
   if (ids.indexOf(p.id) >= 0) return { ok: true, repetido: true };
+  if (!dentroDoLimite_('envio|' + p.empresa + '|' + p.data, MAX_ENVIOS_EMPRESA_DIA) || !dentroDoLimite_('envio-total', MAX_ENVIOS_TOTAL_HORA, 3600)) {
+    return { ok: false, erro: 'limite de envios atingido, tente mais tarde' };
+  }
 
-  const xlsx = Utilities.newBlob(Utilities.base64Decode(p.arquivo),
-    'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet', p.nomeArquivo);
-
-  const extras = (p.anexos || []).map(a => Utilities.newBlob(Utilities.base64Decode(a.b64), a.tipo || 'application/octet-stream', a.nome || 'anexo'));
+  // (segurança) a planilha é sempre .xlsx e os anexos só podem ser PDF (o RDO), com limite de quantidade e tamanho
+  const xlsx = Utilities.newBlob(Utilities.base64Decode(String(p.arquivo)),
+    'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet', nomeArquivo_(p.nomeArquivo, '.xlsx'));
+  let total = xlsx.getBytes().length;
+  const extras = [];
+  (Array.isArray(p.anexos) ? p.anexos : []).forEach(a => {
+    if (!a || a.tipo !== 'application/pdf' || extras.length >= MAX_ANEXOS) return;
+    const b = Utilities.newBlob(Utilities.base64Decode(String(a.b64 || '')), 'application/pdf', nomeArquivo_(a.nome, '.pdf'));
+    const tam = b.getBytes().length;
+    if (total + tam > MAX_BYTES_EMAIL) return;
+    total += tam; extras.push(b);
+  });
 
   MailApp.sendEmail({
     to: DESTINO,
     cc: copias_(p),
-    subject: p.assunto || ('APONTAMENTO | ' + p.empresa + ' | ' + p.data),
-    body: p.corpo || '',
+    subject: 'APONTAMENTO | ' + p.empresa + ' | ' + p.data, // (segurança) o assunto é montado aqui, não vem do formulário
+    body: String(p.corpo || '').slice(0, 20000),
     attachments: [xlsx].concat(extras),
     name: 'Apontamento de Terceiros'
   });
@@ -121,11 +140,13 @@ function receberEnvio_(p) {
   const base = ss.getSheetByName('BASE');
   marcarSubstituidos_(base, 5, 6, 4, p.empresa, p.data);
 
-  reg.appendRow([agora, p.id, p.empresa, "'" + p.data, p.envio || 1, 'VÁLIDO', p.motivo || '', p.encarregado || '', p.pessoas || '', arquivo.getUrl(), linksAnexos]);
+  // (segurança) txt_ impede que um texto que começa com = + - @ vire fórmula na planilha
+  const envioN = Math.max(1, Math.min(99, parseInt(p.envio, 10) || 1));
+  reg.appendRow([agora, txt_(p.id), p.empresa, "'" + p.data, envioN, 'VÁLIDO', txt_(p.motivo), txt_(p.encarregado), parseInt(p.pessoas, 10) || '', arquivo.getUrl(), linksAnexos]);
 
-  const linhas = (p.linhas || []).map(l => [p.id, agora, p.envio || 1, 'VÁLIDO', p.empresa, "'" + p.data, l.mat ? "'" + l.mat : '', l.nome,
-    l.entrada, l.saidaAlm || '', l.voltaAlm || '', l.saida, l.total, l.ordem, l.setor || '', l.solicitante || '', l.desc || '',
-    l.status || '', l.obs || '', p.encarregado || '', p.motivo || '', l.equipe || '', l.ltIni || '', l.ltFim || '', l.ltTempo || '']);
+  const linhas = p.linhas.map(l => (l = l || {}, [txt_(p.id), agora, envioN, 'VÁLIDO', p.empresa, "'" + p.data, l.mat ? "'" + String(l.mat) : '', txt_(l.nome),
+    txt_(l.entrada), txt_(l.saidaAlm), txt_(l.voltaAlm), txt_(l.saida), txt_(l.total), txt_(l.ordem), txt_(l.setor), txt_(l.solicitante), txt_(l.desc),
+    txt_(l.status), txt_(l.obs), txt_(p.encarregado), txt_(p.motivo), txt_(l.equipe), txt_(l.ltIni), txt_(l.ltFim), txt_(l.ltTempo)]));
   if (linhas.length) base.getRange(base.getLastRow() + 1, 1, linhas.length, linhas[0].length).setValues(linhas);
 
   // o dia foi enviado: o rascunho não serve mais
@@ -165,6 +186,7 @@ function lerCadastro_() {
 }
 
 function salvarCadastro_(c) {
+  if (!c || typeof c !== 'object' || !Array.isArray(c.empresas)) throw new Error('cadastro inválido');
   const ss = planilha_();
   const emp = ss.getSheetByName('EMPRESAS'), fun = ss.getSheetByName('FUNCIONARIOS');
   [emp, fun].forEach(a => { if (a.getLastRow() > 1) a.getRange(2, 1, a.getLastRow() - 1, a.getLastColumn()).clearContent(); });
@@ -176,6 +198,7 @@ function salvarCadastro_(c) {
     fun.getRange(2, 3, f.length, 1).setNumberFormat('@'); // matrícula como texto
     fun.getRange(2, 1, f.length, 3).setValues(f);
   }
+  CacheService.getScriptCache().remove('empresas');
 }
 
 /* ---------------- apoio ---------------- */
@@ -229,12 +252,13 @@ function linhaRascunho_(aba, empresa, data) {
 
 function salvarRascunho_(p) {
   if (!p.empresa || !/^\d{4}-\d{2}-\d{2}$/.test(p.data || '') || !p.conteudo) return { ok: false, erro: 'rascunho incompleto' };
+  if (typeof p.conteudo !== 'string' || p.conteudo.length > MAX_RASCUNHO) return { ok: false, erro: 'rascunho grande demais' };
   const aba = planilha_().getSheetByName('RASCUNHOS'), n = linhaRascunho_(aba, p.empresa, p.data);
   if (n) {
     const r = aba.getRange(n, 1, 1, 7).getDisplayValues()[0];
     // outro aparelho salvou depois da última versão que este aparelho conhece: avisa em vez de sobrescrever
     if (!p.forcar && r[3] !== p.aparelho && r[4] > String(p.base || '')) {
-      return { ok: false, conflito: true, rascunho: { aparelhoNome: r[2], aparelho: r[3], atualizado: r[4], passo: r[5], conteudo: lerArquivo_(r[6]) } };
+      return { ok: false, conflito: true, rascunho: { aparelhoNome: r[2], aparelho: r[3], atualizado: r[4], passo: passo_(r[5]), conteudo: lerArquivo_(r[6]) } };
     }
   }
   const agora = new Date().toISOString();
@@ -243,7 +267,7 @@ function salvarRascunho_(p) {
   let arq = null;
   if (id) { try { arq = DriveApp.getFileById(id); arq.setContent(p.conteudo); } catch (e) { arq = null; } }
   if (!arq) arq = pasta.createFile(nome, p.conteudo, 'application/json');
-  const linha = [p.empresa, "'" + p.data, p.aparelhoNome || '', p.aparelho || '', "'" + agora, p.passo || '', arq.getId()];
+  const linha = [p.empresa, "'" + p.data, txt_(String(p.aparelhoNome || '').slice(0, 40)), txt_(String(p.aparelho || '').slice(0, 40)), "'" + agora, passo_(p.passo), arq.getId()];
   if (n) aba.getRange(n, 1, 1, 7).setValues([linha]); else aba.appendRow(linha);
   return { ok: true, atualizado: agora };
 }
@@ -253,7 +277,7 @@ function buscarRascunho_(empresa, data) {
   if (!n) return null;
   const r = aba.getRange(n, 1, 1, 7).getDisplayValues()[0];
   const conteudo = lerArquivo_(r[6]);
-  return conteudo ? { aparelhoNome: r[2], aparelho: r[3], atualizado: r[4], passo: r[5], conteudo: conteudo } : null;
+  return conteudo ? { aparelhoNome: r[2], aparelho: r[3], atualizado: r[4], passo: passo_(r[5]), conteudo: conteudo } : null;
 }
 
 function apagarRascunho_(empresa, data) {
@@ -289,12 +313,60 @@ function extrasDe_(empresa) {
   return lista.filter(e => /@/.test(e)).join(',');
 }
 
-function senhaOk_(s) { return SENHA_MESTRE !== 'TROQUE_AQUI' && s === SENHA_MESTRE; }
+// (segurança) depois de MAX_TENTATIVAS_SENHA erros em 15 minutos, a senha fica bloqueada até passar esse tempo
+function senhaOk_(s) {
+  if (SENHA_MESTRE === 'TROQUE_AQUI' || senhaBloqueada_()) return false;
+  if (typeof s === 'string' && s === SENHA_MESTRE) return true;
+  const c = CacheService.getScriptCache(), n = (parseInt(c.get('senha-erros'), 10) || 0) + 1;
+  c.put('senha-erros', String(n), 900);
+  return false;
+}
+function senhaBloqueada_() { return (parseInt(CacheService.getScriptCache().get('senha-erros'), 10) || 0) >= MAX_TENTATIVAS_SENHA; }
+
+/* ---------------- segurança: validações ---------------- */
+
+const MAX_TENTATIVAS_SENHA = 8;
+const MAX_ENVIOS_EMPRESA_DIA = 15;   // envios (incluindo reenvios) da mesma empresa para o mesmo dia
+const MAX_ENVIOS_TOTAL_HORA = 120;   // todos os envios juntos, por hora
+const MAX_ANEXOS = 12;               // RDOs em PDF por envio
+const MAX_BYTES_EMAIL = 20 * 1024 * 1024;
+const MAX_LINHAS = 1500;
+const MAX_RASCUNHO = 600000;         // caracteres
+
+// texto vindo do formulário: nunca vira fórmula na planilha
+function txt_(v) {
+  if (v === null || v === undefined) return '';
+  if (typeof v === 'number') return isFinite(v) ? v : '';
+  if (typeof v === 'boolean') return v;
+  const s = String(v).slice(0, 5000);
+  return /^[=+\-@\t\r]/.test(s) ? "'" + s : s;
+}
+function passo_(v) { const n = parseInt(v, 10); return n >= 2 && n <= 5 ? n : 2; }
+function nomeArquivo_(nome, ext) {
+  let s = String(nome || 'arquivo').replace(/[^\w .()\-À-ÿ]/g, '_').slice(0, 100);
+  if (!s.toLowerCase().endsWith(ext)) s += ext;
+  return s;
+}
+// a empresa precisa existir no cadastro (aba EMPRESAS); se o cadastro ainda estiver vazio, aceita
+function empresaValida_(nome) {
+  if (typeof nome !== 'string' || !nome.trim() || nome.length > 80) return false;
+  const c = CacheService.getScriptCache();
+  let lista = c.get('empresas');
+  if (!lista) { lista = JSON.stringify(lerCadastro_().empresas.map(e => e.nome)); c.put('empresas', lista, 300); }
+  const nomes = JSON.parse(lista);
+  return !nomes.length || nomes.indexOf(nome) >= 0;
+}
+function dentroDoLimite_(chave, max, segundos) {
+  const c = CacheService.getScriptCache(), k = 'lim|' + chave, n = (parseInt(c.get(k), 10) || 0) + 1;
+  if (n > max) return false;
+  c.put(k, String(n), segundos || 21600);
+  return true;
+}
 
 function comTrava_(fn) {
   const trava = LockService.getScriptLock();
   try { trava.waitLock(20000); return resp(fn()); }
-  catch (err) { return resp({ ok: false, erro: String(err) }); }
+  catch (err) { console.error(err); return resp({ ok: false, erro: 'erro no servidor, tente de novo' }); }
   finally { try { trava.releaseLock(); } catch (e) {} }
 }
 
