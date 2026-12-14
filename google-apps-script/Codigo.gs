@@ -26,8 +26,9 @@ const EMAILS_EXTRAS = {
 const ABAS = {
   REGISTRO: ['RECEBIDO EM', 'ID ENVIO', 'EMPRESA', 'DATA', 'ENVIO Nº', 'SITUAÇÃO', 'MOTIVO DO REENVIO', 'ENCARREGADO', 'PESSOAS', 'ARQUIVO', 'ANEXOS'],
   BASE: ['ID ENVIO', 'RECEBIDO EM', 'ENVIO Nº', 'SITUAÇÃO', 'EMPRESA', 'DATA', 'MATRÍCULA', 'COLABORADOR', 'ENTRADA', 'SAÍDA ALMOÇO',
-         'VOLTA ALMOÇO', 'SAÍDA', 'TOTAL', 'ORDEM', 'SETOR', 'RESPONSÁVEL DO SETOR', 'DESCRIÇÃO SERVIÇOS', 'STATUS DA ORDEM', 'OBSERVAÇÃO',
-         'ENCARREGADO', 'MOTIVO DO REENVIO', 'EQUIPE', 'INÍCIO ESPERA LT', 'FIM ESPERA LT', 'TEMPO ESPERA LT'],
+         'VOLTA ALMOÇO', 'SAÍDA', 'TOTAL', 'ORDEM', 'SETOR / ÁREA', 'RESPONSÁVEL / SUB-ÁREA', 'DESCRIÇÃO SERVIÇOS', 'STATUS DA ORDEM', 'OBSERVAÇÃO',
+         'ENCARREGADO', 'MOTIVO DO REENVIO', 'EQUIPE', 'INÍCIO ESPERA LT', 'FIM ESPERA LT', 'TEMPO ESPERA LT',
+         'MODALIDADE', 'RECURSO', 'LOCAL DE INSTALAÇÃO', 'FORA DA BASE', 'PERÍODO'],
   SETORES: ['SETOR', 'E-MAILS (CÓPIA)'],
   EMAILS_EMPRESAS: ['EMPRESA', 'E-MAILS (CÓPIA)'],
   RASCUNHOS: ['EMPRESA', 'DATA', 'APARELHO', 'ID DO APARELHO', 'ATUALIZADO', 'TELA', 'ARQUIVO'],
@@ -118,10 +119,11 @@ function receberEnvio_(p) {
     total += tam; extras.push(b);
   });
 
+  const entressafra = p.periodo === 'entressafra'; // formulário da entressafra (recurso + base de ordens)
   MailApp.sendEmail({
     to: DESTINO,
     cc: copias_(p),
-    subject: 'APONTAMENTO | ' + p.empresa + ' | ' + p.data, // (segurança) o assunto é montado aqui, não vem do formulário
+    subject: (entressafra ? 'APONTAMENTO ENTRESSAFRA | ' : 'APONTAMENTO | ') + p.empresa + ' | ' + p.data, // (segurança) o assunto é montado aqui, não vem do formulário
     body: String(p.corpo || '').slice(0, 20000),
     attachments: [xlsx].concat(extras),
     name: 'Apontamento de Terceiros'
@@ -146,7 +148,8 @@ function receberEnvio_(p) {
 
   const linhas = p.linhas.map(l => (l = l || {}, [txt_(p.id), agora, envioN, 'VÁLIDO', p.empresa, "'" + p.data, l.mat ? "'" + String(l.mat) : '', txt_(l.nome),
     txt_(l.entrada), txt_(l.saidaAlm), txt_(l.voltaAlm), txt_(l.saida), txt_(l.total), txt_(l.ordem), txt_(l.setor), txt_(l.solicitante), txt_(l.desc),
-    txt_(l.status), txt_(l.obs), txt_(p.encarregado), txt_(p.motivo), txt_(l.equipe), txt_(l.ltIni), txt_(l.ltFim), txt_(l.ltTempo)]));
+    txt_(l.status), txt_(l.obs), txt_(p.encarregado), txt_(p.motivo), txt_(l.equipe), txt_(l.ltIni), txt_(l.ltFim), txt_(l.ltTempo),
+    txt_(l.modalidade), txt_(l.recurso), txt_(l.local), txt_(l.fora), entressafra ? 'ENTRESSAFRA' : 'SAFRA']));
   if (linhas.length) base.getRange(base.getLastRow() + 1, 1, linhas.length, linhas[0].length).setValues(linhas);
 
   // o dia foi enviado: o rascunho não serve mais
@@ -301,7 +304,7 @@ function relatorio_(empresa, de, ate) {
     .filter(r => r[3] === 'VÁLIDO' && r[4] === empresa && iso(r[5]) >= a && iso(r[5]) <= b)
     .map(r => ({ envio: r[2], data: r[5], mat: r[6], nome: r[7], entrada: r[8], saidaAlm: r[9], voltaAlm: r[10], saida: r[11], total: r[12],
       ordem: r[13], setor: r[14], solicitante: r[15], desc: r[16], status: r[17], obs: r[18], encarregado: r[19],
-      equipe: r[21], ltIni: r[22], ltFim: r[23], ltTempo: r[24] }));
+      equipe: r[21], ltIni: r[22], ltFim: r[23], ltTempo: r[24], modalidade: r[25], recurso: r[26], local: r[27], fora: r[28], periodo: r[29] }));
 }
 
 // e-mails em cópia da empresa: os da Área do administrador (aba EMAILS_EMPRESAS) + os fixos em EMAILS_EXTRAS

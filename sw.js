@@ -1,6 +1,6 @@
 // Guarda o formulário no aparelho para abrir sem internet e envia a fila com o app fechado.
-const CACHE = "apont-v15";
-const ARQS = ["./", "./index.html", "./manifest.webmanifest", "./icon-192.png", "./icon-512.png", "./rdo-assets.js"];
+const CACHE = "apont-v16";
+const ARQS = ["./", "./index.html", "./manifest.webmanifest", "./icon-192.png", "./icon-512.png", "./rdo-assets.js", "./base.json"];
 
 self.addEventListener("install", e => {
   e.waitUntil(caches.open(CACHE).then(c => c.addAll(ARQS)));
@@ -16,7 +16,7 @@ self.addEventListener("fetch", e => {
   const u = new URL(req.url);
   if (u.origin === location.origin) {
     e.respondWith(
-      comTempo(fetch(req), 4000)
+      comTempo(fetch(req), u.pathname.endsWith("base.json") ? 20000 : 4000)
         .then(r => { if (r.ok) { const cp = r.clone(); caches.open(CACHE).then(c => c.put(req, cp)); } return r; })
         .catch(() => caches.match(req, { ignoreSearch: true }).then(r => r || caches.match("./index.html")))
     );
