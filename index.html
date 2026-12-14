@@ -407,7 +407,7 @@ const ordens = () => Object.values(day().ordens);
 let BES=null, BES_ERR="";
 async function carregarBase(){
   try{ const r=await fetch("base.json",{cache:"no-cache"}); if(!r.ok) throw 0; const j=await r.json(), D=j.d;
-    const s=j.s.map(x=>({mod:D[x[0]], rec:D[x[1]], area:D[x[2]], sub:D[x[3]], desc:x[4], local:x[5], ordem:x[6]||"", q:x[7], nops:x[8], h:x[9]}));
+    const s=j.s.map(x=>({mod:D[x[0]], rec:D[x[1]], area:D[x[2]], sub:D[x[3]], desc:x[4], local:x[5], ordem:x[6]||"", q:x[7], nops:x[8], h:x[9], dloc:x[10]||""}));
     s.forEach(x=>x.sk=x.desc+"¦"+x.local+"¦"+x.ordem);
     const qd={}; s.forEach(x=>{ const k=x.mod+"¦"+x.rec; (qd[k] ||= {})[x.q]=((qd[k]||{})[x.q]||0)+1; });
     BES={s, mods:[...new Set(s.map(x=>x.mod))].sort((a,b)=>a.localeCompare(b,"pt")),
@@ -423,7 +423,7 @@ const servEq = eq => BES ? BES.s.filter(x=>x.mod===eq.mod && x.rec===eq.rec) : [
 let SERV=null;
 function servicos(){ if(SERV || !BES) return SERV||[]; const m=new Map();
   BES.s.forEach(x=>{ const k=[x.area,x.sub,x.desc,x.local].join("¦"); let v=m.get(k);
-    if(!v){ v={sk:k, area:x.area, sub:x.sub, desc:x.desc, local:x.local, ordens:new Set(), recs:new Set()}; m.set(k,v); }
+    if(!v){ v={sk:k, area:x.area, sub:x.sub, desc:x.desc, local:x.local, dloc:x.dloc, ordens:new Set(), recs:new Set()}; m.set(k,v); }
     if(x.ordem) v.ordens.add(x.ordem); v.recs.add(x.rec); });
   SERV=[...m.values()].map(v=>({...v, ordens:[...v.ordens].sort(), recs:[...v.recs].sort()})).sort((a,b)=>a.desc.localeCompare(b.desc,"pt")); return SERV; }
 const findOrd = n => day().ordens[n];
@@ -1368,7 +1368,7 @@ function html3(){
         </div>
         ${o.fora ? "" : `<label class="f">Serviço da base<select data-es="serv" data-eq="${eq.id}" data-k="${o.k}" ${o.solicitante?"":"disabled"}>${servOpts}</select></label>`}
         <label class="alm"><input type="checkbox" data-es="fora" data-eq="${eq.id}" data-k="${o.k}" ${o.fora?"checked":""}> Ordem fora da base (digitar ordem e descrição)</label>
-        ${base ? `<div class="hint">Local de instalação: <b class="mono">${esc(base.local||"—")}</b>${base.recs.length?` · Recursos previstos: ${base.recs.map(esc).join(", ")}`:""}</div>` : ""}
+        ${base ? `<div class="hint">Local de instalação: <b class="mono">${esc(base.local||"—")}</b>${base.dloc?` (${esc(base.dloc)})`:""}${base.recs.length?` · Recursos previstos: ${base.recs.map(esc).join(", ")}`:""}</div>` : ""}
         <div class="grid">
           ${ordSel ? `<label class="f">Ordem<select data-es="ord" data-eq="${eq.id}" data-k="${o.k}" class="mono">${base.ordens.length>1?`<option value="">Escolha a ordem…</option>`:""}${base.ordens.map(n=>`<option ${n===o.ordem?"selected":""}>${n}</option>`).join("")}</select></label>`
             : `<label class="f">Nº da ordem<input data-eo="ordem" data-eq="${eq.id}" data-k="${o.k}" value="${esc(o.ordem)}" inputmode="numeric" maxlength="8" placeholder="${!o.fora && !base ? "Escolha o serviço primeiro" : "40500000"}" class="mono" ${!o.fora && !base ? "disabled" : ""}></label>`}
