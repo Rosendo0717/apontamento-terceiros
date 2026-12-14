@@ -1,5 +1,5 @@
 // Guarda o formulário no aparelho para abrir sem internet e envia a fila com o app fechado.
-const CACHE = "apont-v18";
+const CACHE = "apont-v19";
 const ARQS = ["./", "./index.html", "./manifest.webmanifest", "./icon-192.png", "./icon-512.png", "./rdo-assets.js", "./base.json"];
 
 self.addEventListener("install", e => {
