@@ -416,6 +416,8 @@ async function carregarBase(){
   }catch(e){ BES_ERR="Não foi possível carregar a base de ordens. Abra o formulário com internet uma vez."; }
   if(tab==="apont" && passo===3 && S.empresa) renderApont();
 }
+/* serviço sem ordem: recebe um código "SEM ORDEM n" só para separar as linhas do dia */
+function semOrdemId(d, o){ const usados=new Set(d.equipes.flatMap(e=>e.ordens).filter(x=>x!==o).map(x=>x.ordem)); let n=1; while(usados.has("SEM ORDEM "+n)) n++; return "SEM ORDEM "+n; }
 const uniq = a => [...new Set(a)].sort((x,y)=>x.localeCompare(y,"pt"));
 const recursosDe = m => BES ? uniq(BES.s.filter(x=>x.mod===m).map(x=>x.rec)) : [];
 const servEq = eq => BES ? BES.s.filter(x=>x.mod===eq.mod && x.rec===eq.rec) : [];
@@ -716,7 +718,7 @@ function buildDay(){
   const lin=[...d.linhas].sort((a,b)=>eqN(a)-eqN(b)||a.nome.localeCompare(b.nome,"pt")||a.in-b.in);
   const rows = lin.map(l=>{ const o=findOrd(l.ordem)||{}; const ov=almOverlap(l);
     const ai = ov? Math.max(l.in,J.almIni):null, af = ov? Math.min(l.out,J.almFim):null;
-    return [S.empresa, {s:2,v:serial(curDate)}, eqN(l)?"Equipe "+eqN(l):"", eqDe(l).mod||"", eqDe(l).rec||"", matOf(l), l.nome, tv(l.in), ai!=null?tv(ai):"", af!=null?tv(af):"", tv(l.out%1440), {s:4,v:(total(l)/1440).toFixed(10)}, Number(l.ordem), o.setor||"", o.solicitante||"", o.local||"", o.desc||"", d.status[l.ordem]||o.status||"", oDe(l).fora?"SIM":"",
+    return [S.empresa, {s:2,v:serial(curDate)}, eqN(l)?"Equipe "+eqN(l):"", eqDe(l).mod||"", eqDe(l).rec||"", matOf(l), l.nome, tv(l.in), ai!=null?tv(ai):"", af!=null?tv(af):"", tv(l.out%1440), {s:4,v:(total(l)/1440).toFixed(10)}, Number(l.ordem)||l.ordem, o.setor||"", o.solicitante||"", o.local||"", o.desc||"", d.status[l.ordem]||o.status||"", oDe(l).fora?"SIM":"",
       temLT(o)?tv(o.ltIni):"", temLT(o)?tv(o.ltFim):"", temLT(o)?{s:4,v:((o.ltFim-o.ltIni)/1440).toFixed(10)}:"", l.obs||"", S.enc.trim()]; });
   const blob = buildXlsx(rows, head, [16,11,11,18,12,12,32,9,13,13,9,9,11,22,26,30,48,16,11,12,12,12,30,20]);
   const envioN = d.envios.length+1, br=curDate.split("-").reverse().join("/");
@@ -1076,8 +1078,9 @@ async function buildRdo(d=day(), envioN=d.envios.length+1){
     const ord=d.ordens[o]||{}, st=stOrd(o,d), av=avOrd(o,d), feito=((r.ord[o]||{}).feito||"").trim(), ls=lin.filter(l=>l.ordem===o).sort((a,b)=>a.nome.localeCompare(b.nome,"pt")||a.in-b.in);
     ensure(120);
     P.rect(M, y, CW, 22, COR.azul);
-    P.text(M+8, y+15, "ORDEM "+o, {f:"b", sz:10, c:[255,255,255]});
-    P.text(M+8+P.tw("ORDEM "+o,"b",10)+10, y+15, P.fit([ord.setor,ord.solicitante].filter(Boolean).join(" · "), "r", 9, CW*.5), {sz:9, c:[255,255,255]});
+    const tOrd = /^SEM ORDEM/.test(o) ? "SERVIÇO "+o : "ORDEM "+o;
+    P.text(M+8, y+15, tOrd, {f:"b", sz:10, c:[255,255,255]});
+    P.text(M+8+P.tw(tOrd,"b",10)+10, y+15, P.fit([ord.setor,ord.solicitante].filter(Boolean).join(" · "), "r", 9, CW*.5), {sz:9, c:[255,255,255]});
     P.text(M, y+15, st.toUpperCase(), {f:"b", sz:8, c:st==="Concluída"?COR.verde:[255,255,255], align:"right", w:CW-8});
     y+=30;
     if(ord.local) para("Local de instalação: "+ord.local, {sz:8.5, c:COR.mut});
@@ -1367,15 +1370,16 @@ function html3(){
           <label class="f">Sub-área<select data-es="sub" data-eq="${eq.id}" data-k="${o.k}" ${o.setor?"":"disabled"}>${op(subs, o.solicitante, o.setor?"Escolha…":"Escolha a área primeiro")}</select></label>
         </div>
         ${o.fora ? "" : `<label class="f">Serviço da base<select data-es="serv" data-eq="${eq.id}" data-k="${o.k}" ${o.solicitante?"":"disabled"}>${servOpts}</select></label>`}
-        <label class="alm"><input type="checkbox" data-es="fora" data-eq="${eq.id}" data-k="${o.k}" ${o.fora?"checked":""}> Ordem fora da base (digitar ordem e descrição)</label>
+        <label class="alm"><input type="checkbox" data-es="fora" data-eq="${eq.id}" data-k="${o.k}" ${o.fora&&!o.sem?"checked":""}> Ordem fora da base (digitar ordem e descrição)</label>
+        <label class="alm"><input type="checkbox" data-es="sem" data-eq="${eq.id}" data-k="${o.k}" ${o.sem?"checked":""}> Serviço sem ordem (só descrever o serviço)</label>
         ${base ? `<div class="hint">Local de instalação: <b class="mono">${esc(base.local||"—")}</b>${base.dloc?` (${esc(base.dloc)})`:""}${base.recs.length?` · Recursos previstos: ${base.recs.map(esc).join(", ")}`:""}</div>` : ""}
         <div class="grid">
-          ${ordSel ? `<label class="f">Ordem<select data-es="ord" data-eq="${eq.id}" data-k="${o.k}" class="mono">${base.ordens.length>1?`<option value="">Escolha a ordem…</option>`:""}${base.ordens.map(n=>`<option ${n===o.ordem?"selected":""}>${n}</option>`).join("")}</select></label>`
+          ${o.sem ? `<label class="f">Ordem<input value="Sem ordem" readonly tabindex="-1"></label>` : ordSel ? `<label class="f">Ordem<select data-es="ord" data-eq="${eq.id}" data-k="${o.k}" class="mono">${base.ordens.length>1?`<option value="">Escolha a ordem…</option>`:""}${base.ordens.map(n=>`<option ${n===o.ordem?"selected":""}>${n}</option>`).join("")}</select></label>`
             : `<label class="f">Nº da ordem<input data-eo="ordem" data-eq="${eq.id}" data-k="${o.k}" value="${esc(o.ordem)}" inputmode="numeric" maxlength="8" placeholder="${!o.fora && !base ? "Escolha o serviço primeiro" : "40500000"}" class="mono" ${!o.fora && !base ? "disabled" : ""}></label>`}
           <label class="f">Status<select data-eo="status" data-eq="${eq.id}" data-k="${o.k}"><option ${o.status==="Em andamento"?"selected":""}>Em andamento</option><option ${o.status==="Concluída"?"selected":""}>Concluída</option></select></label>
         </div>
         ${base && !base.ordens.length ? `<span class="hint">Este serviço ainda está sem nº de ordem na base: digite a ordem.</span>` : ""}
-        <label class="f">Descrição do serviço<input data-eo="desc" data-eq="${eq.id}" data-k="${o.k}" value="${esc(o.desc)}" placeholder="${o.fora?"Descreva o serviço":"Vem da base ao escolher o serviço"}" ${base?"readonly":""}></label>
+        <label class="f">Descrição do serviço<input data-eo="desc" data-eq="${eq.id}" data-k="${o.k}" value="${esc(o.desc)}" placeholder="${o.fora?(o.sem?"Descreva o serviço feito (obrigatório)":"Descreva o serviço"):"Vem da base ao escolher o serviço"}" ${base?"readonly":""}></label>
         <div class="grid">
           <label class="f">Início da espera da LT<input type="time" step="60" data-elt="ltIni" data-eq="${eq.id}" data-k="${o.k}" value="${o.ltIni!=null?hm(o.ltIni):""}"></label>
           <label class="f">Fim da espera da LT<input type="time" step="60" data-elt="ltFim" data-eq="${eq.id}" data-k="${o.k}" value="${o.ltFim!=null?hm(o.ltFim):""}"></label>
@@ -1519,7 +1523,8 @@ function repeat(){
 function lastDay(){ const ks = Object.keys(S.dias).filter(k=>k.startsWith(S.empresa+"|") && (S.dias[k].linhas.length || (S.dias[k].equipes||[]).length)).map(k=>k.split("|")[1]).filter(x=>x<curDate).sort(); return ks.pop()||null; }
 function usedFull(){ const s=new Set(), by={}; day().linhas.forEach(l=>{ (by[pkey(l)] ||= []).push(l); });
   Object.entries(by).forEach(([k,ls])=>{ const mn=Math.min(...ls.map(l=>l.in)), mx=Math.max(...ls.map(l=>l.out)); if(mn<=J.entrada+J.tol && mx>=J.saida-J.tol) s.add(k); }); return s; }
-function ordErr(o){ return !o.fora && !o.sk ? "Escolha a área, a sub-área e o serviço (ou marque “ordem fora da base”)." : !o.ordem ? "Escolha ou digite o nº da ordem." : !/^\d{8}$/.test(o.ordem||"") ? "A ordem precisa ter 8 dígitos." : !o.setor ? "Escolha a área da ordem." : !o.solicitante ? "Escolha a sub-área da ordem." : (o.desc||"").trim().length<5 ? "Descreva o serviço da ordem." : ""; }
+function ordErr(o){ if(o.sem) return !o.setor ? "Escolha a área do serviço." : !o.solicitante ? "Escolha a sub-área do serviço." : (o.desc||"").trim().length<5 ? "Descreva o serviço feito." : "";
+  return !o.fora && !o.sk ? "Escolha a área, a sub-área e o serviço (ou marque “ordem fora da base”)." : !o.ordem ? "Escolha ou digite o nº da ordem." : !/^\d{8}$/.test(o.ordem||"") ? "A ordem precisa ter 8 dígitos." : !o.setor ? "Escolha a área da ordem." : !o.solicitante ? "Escolha a sub-área da ordem." : (o.desc||"").trim().length<5 ? "Descreva o serviço da ordem." : ""; }
 function remarcar(ns){ ns.forEach(n=>{ const c=document.querySelector(`#people input[value="${CSS.escape(n)}"]`); if(c) c.checked=true; }); }
 function marcados(){ return [...document.querySelectorAll("#people input:checked")].map(x=>x.value); }
 function colocar(eq, nomes){
@@ -1577,7 +1582,8 @@ document.addEventListener("change", ev=>{
   if(t.id==="esMod"){ const marc=marcados(); S.esNovo={mod:t.value, rec:""}; save(); renderApont(); remarcar(marc); return; }
   if(t.id==="esRec"){ const marc=marcados(); S.esNovo.rec=t.value; save(); renderApont(); remarcar(marc); return; }
   if(ds.es){ const eq=findEq(ds.eq), o=eq.ordens.find(x=>x.k===ds.k);
-    if(ds.es==="fora"){ o.fora=t.checked; o.sk=""; if(!o.fora){ o.ordem=""; o.desc=""; o.local=""; } }
+    if(ds.es==="fora"){ const eraSem=o.sem; o.fora=t.checked; o.sem=false; o.sk=""; if(!o.fora || eraSem){ o.ordem=""; } if(!o.fora){ o.desc=""; o.local=""; } }
+    if(ds.es==="sem"){ o.sem=t.checked; o.fora=t.checked; o.sk=""; o.local=""; o.ordem = o.sem ? semOrdemId(d, o) : ""; if(!o.sem) o.desc=""; }
     if(ds.es==="area"){ o.setor=t.value; o.solicitante=""; o.sk=""; if(!o.fora){ o.ordem=""; o.desc=""; o.local=""; } }
     if(ds.es==="sub"){ o.solicitante=t.value; o.sk=""; if(!o.fora){ o.ordem=""; o.desc=""; o.local=""; } }
     if(ds.es==="serv"){ const x=servicos().find(y=>y.sk===t.value); o.sk=x?x.sk:""; o.desc=x?x.desc:""; o.local=x?x.local:""; o.ordem = x && x.ordens.length===1 ? x.ordens[0] : (x && x.ordens.includes(o.ordem) ? o.ordem : (x && !x.ordens.length ? o.ordem : "")); }
