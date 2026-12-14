@@ -1,4 +1,4 @@
-<!doctype html><html lang="pt-BR"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="theme-color" content="#0032A0"><link rel="manifest" href="manifest.webmanifest"><link rel="icon" href="icon-192.png"><link rel="apple-touch-icon" href="icon-192.png"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><style>:root{padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}body{margin:0}img{max-width:100%}[hidden]{display:none!important}</style></head><body><title>Apontamento de Terceiros</title>
+<!doctype html><html lang="pt-BR"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="theme-color" content="#0032A0"><link rel="manifest" href="manifest.webmanifest"><link rel="icon" href="icon-192.png"><link rel="apple-touch-icon" href="icon-192.png"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><style>:root{padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}body{margin:0}img{max-width:100%}[hidden]{display:none!important}</style></head><body><title>Apontamento Terceiros Entressafra</title>
 <meta name="claude:viewport-fit-sides" content="cover">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Sans:wght@300;400;500;600;700&family=Noto+Sans+Mono:wght@400;600&display=swap">
@@ -30,7 +30,7 @@
 html,body{background:var(--bg)}
 body{color:var(--ink);font:15px/1.45 var(--f-body);padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));padding-block:0 120px}
 body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset-top,0px);z-index:10;background:var(--bg)}
-.wrap{max-width:760px;margin:0 auto;display:flex;flex-direction:column;gap:14px}
+.wrap{max-width:760px;margin:0 auto;display:flex;flex-direction:column;gap:14px}.wrap>*{min-width:0}.grid3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}@media (max-width:560px){.grid3{grid-template-columns:1fr 1fr}.grid3>:last-child{grid-column:1/-1}}.wrap .wrap{width:100%}
 header.top{position:sticky;top:env(safe-area-inset-top,0px);z-index:5;background:var(--bg);padding-block:12px 10px;display:flex;flex-direction:column;gap:10px}
 header.top::after{content:"";position:absolute;left:0;right:0;bottom:0;height:3px;background:linear-gradient(90deg,var(--lins-azul) 0 82%,var(--lins-verde) 82% 100%)}
 .logoPlate{background:#ffffff;border-radius:8px;padding:14px 12px;display:flex;justify-content:center}
@@ -61,7 +61,7 @@ input:focus-visible,select:focus-visible,textarea:focus-visible,button:focus-vis
 .mono{font-family:var(--f-mono);font-variant-numeric:tabular-nums}
 .ordinfo{background:var(--sunk);border:1px dashed var(--line);border-radius:8px;padding:10px;font-size:.85rem;display:grid;gap:2px}
 .ordinfo b{font-weight:600}
-.people{display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:6px}
+.people{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:8px}
 .person{display:flex;gap:10px;align-items:center;padding:8px 10px;border:1px solid var(--line);border-radius:8px;background:var(--sunk);cursor:pointer;min-height:48px}
 .person input{width:20px;height:20px;min-height:0;accent-color:var(--accent);flex:none}
 .person .nm{font-weight:500;line-height:1.2}
@@ -85,6 +85,7 @@ input:focus-visible,select:focus-visible,textarea:focus-visible,button:focus-vis
 .lt .tot{font:600 .95rem var(--f-mono)}
 .times{display:grid;grid-template-columns:1fr 1fr auto;gap:8px;align-items:end}
 .times label.f{font-size:.7rem}
+.esbusca{position:relative}.esres{display:flex;flex-direction:column;gap:6px;margin-top:6px}.esres:empty{display:none}.esres button{all:unset;box-sizing:border-box;cursor:pointer;padding:10px 12px;border:1px solid var(--line,#d9e0ea);border-radius:10px;background:#fff;font-size:.85rem;line-height:1.3;overflow-wrap:anywhere}.esres button:hover,.esres button:focus-visible{border-color:var(--accent,#0a5);outline:2px solid transparent}.esres small{display:block;color:var(--muted);font-size:.75rem;margin-top:2px}.esres .vazio{font-size:.8rem;color:var(--muted);padding:4px 2px}
 .alm{display:flex;align-items:center;gap:6px;font-size:.8rem;color:var(--muted);min-height:44px;cursor:pointer;white-space:nowrap}
 .alm input{width:20px;height:20px;min-height:0;accent-color:var(--accent)}
 .chips{display:flex;gap:4px;flex-wrap:wrap}
@@ -169,7 +170,7 @@ textarea{resize:vertical;min-height:64px}
 <div class="wrap">
   <header class="top">
     <div class="brand">
-      <h1 id="hTitle">Apontamento de Terceiros</h1>
+      <h1 id="hTitle">Apontamento Terceiros Entressafra</h1>
     </div>
     <nav class="tabs" role="tablist">
       <button id="tabA" role="tab" aria-selected="true" data-tab="apont">Apontamento</button>
@@ -238,6 +239,11 @@ textarea{resize:vertical;min-height:64px}
         <div class="tscroll"><table class="list" id="tAdmF"></table></div>
       </section>
       <section class="card">
+        <h2>E-mails por empresa <span id="admEmpMailSave"></span></h2>
+        <p class="hint">Quem recebe <b>cópia</b> de todo apontamento enviado por aquela empresa (por exemplo, o fiscal do contrato ou o e-mail da própria empresa). Vários e-mails: separe por vírgula. Salva ao sair do campo.</p>
+        <div class="tscroll"><table class="list" id="tAdmEmpMail"></table></div>
+      </section>
+      <section class="card" hidden>
         <h2>E-mails por setor <span id="admSetSave"></span></h2>
         <p class="hint">Quem recebe <b>cópia</b> do e-mail quando o dia tiver alguma ordem daquele setor. Vários e-mails: separe por vírgula. Salva ao sair do campo.</p>
         <div class="tscroll"><table class="list" id="tAdmSet"></table></div>
@@ -280,7 +286,7 @@ textarea{resize:vertical;min-height:64px}
 const BASE = {"empresas":{"Montec":{"funcionarios":[{"nome":"Ademir Maciel Calixto","mat":"TR109324"},{"nome":"Almir Antonio de Moura","mat":"TR099735"},{"nome":"André Alves dos Santos","mat":"TR105192"},{"nome":"César Alves dos Santos","mat":"TR105179"},{"nome":"Edson Ramos da Rocha","mat":"TR083795"},{"nome":"Edvaldo Brito de Souza","mat":"TR112062"},{"nome":"João de Paula Santos","mat":"TR105997"},{"nome":"Julio Cesar Zonzini Martins","mat":"TR111017"},{"nome":"Marcos Fabiano Palhano Gomes","mat":"TR104273"},{"nome":"Rogério Batista","mat":"TR103624"},{"nome":"Sérgio Alves dos Santos","mat":"TR104676"},{"nome":"Wanderley Ferreira dos Reis","mat":"TR104674"},{"nome":"Yago Carvalho dos Santos","mat":"TR108904"}],"ordens":[]},"Jato Dois Irmãos":{"funcionarios":[{"nome":"Ademar da Paixão"},{"nome":"Bruno C. da Silva"},{"nome":"Carlos M. Silva dos Santos"},{"nome":"Daniel A. Mendonça"},{"nome":"Eduardo de Jesus"},{"nome":"Edvaldo S. Santos"},{"nome":"Elivelto da Silva Sacramento"},{"nome":"José Nauey"},{"nome":"Rodrigo J. O. Queiroz"},{"nome":"Wesley da Silva Sousa"}],"ordens":[]},"Equipe Instalações":{"funcionarios":[],"ordens":[]},"Peraçolli":{"funcionarios":[{"nome":"Robson"},{"nome":"Dislaino"}],"ordens":[]}},"setores":["Caldeira 2","Caldeiraria","ETEL","Evaporação","Fermentação","Fermentação (Destilaria)","Filtro Prensa","Fábrica de Açúcar","Graneleiro","Indústria","Laboratório","Levedura","Moenda","Moenda A","Portaria","Tratamento de Caldo","VLC"],"solicitantes":["Agnaldo","Alessandro","Bruno Ferreira","Danilo Bessa","Everton Pinheiro","Fabiano","Galinia","Jilson","Julio","Lucas Gama","Roberta","Rogério (Elétrica)"]};
 const J = {entrada:420, almIni:690, almFim:750, saida:1008, tol:15}; // minutos: 07:00, 11:30, 12:30, 16:48
 const SLUG = {"Montec":"montec","Jato Dois Irmãos":"jato","Equipe Instalações":"equipe","Peraçolli":"peracolli"};
-const KEY = "apontTerceiros.v1";
+const KEY = "apontEntressafra.v1";
 const DESTINO_EMAIL = "pcm@linsagro.com.br";
 const ENVIO_URL = "https://script.google.com/macros/s/AKfycbx9WEiOyHTC7D3sJXGwGubxq1XvGEoe6yznJVnJGeWyxFBLPThwkjELEbksPmmyKCsjHw/exec"; // endereço do Google Apps Script (termina em /exec). Vazio = envio pelo Outlook/.eml
 const ENVIO_CHAVE = "apont-terceiros-2026";
@@ -336,15 +342,34 @@ function rascHTML(){
   const k=S.empresa+"|"+curDate; if(!rascAviso || rascAviso.key!==k) return "";
   const a=rascAviso, temLocal=temConteudo(S.dias[k]);
   const tit = a.tipo==="conflito" ? `Este dia foi alterado em outro aparelho (${esc(a.aparelhoNome||"outro aparelho")}) às ${hhmm(a.atualizado)}.`
-    : `Tem um apontamento de ${fmtD(curDate)} começado em outro aparelho (${esc(a.aparelhoNome||"outro aparelho")}, salvo às ${hhmm(a.atualizado)}, tela ${a.passo||2}).`;
+    : `Tem um apontamento de ${fmtD(curDate)} começado em outro aparelho (${esc(a.aparelhoNome||"outro aparelho")}, salvo às ${hhmm(a.atualizado)}, tela ${Math.min(Math.max(2, parseInt(a.passo,10)||2), 5)}).`;
   return `<section class="card" id="rascBox" style="border-color:var(--accent)"><h2>Continuar de outro aparelho</h2><p style="margin:0">${tit}</p>
     <p class="hint">As fotos não vêm junto: elas ficam no aparelho onde foram tiradas. Se continuar daqui, tire as fotos de novo na tela 4.</p>
     <div class="row"><button class="btn primary" data-rasc-usar>Continuar daqui</button>
     <button class="btn" data-rasc-manter>${temLocal?"Manter o que está neste aparelho":"Começar do zero neste aparelho"}</button></div></section>`;
 }
+/* segurança: o rascunho vem do servidor e pode ter sido alterado por outra pessoa.
+   Antes de usar, limpa tudo: ids e chaves só com letras/números, números viram números de verdade. */
+const RASC_NUM = new Set(["n","qtd","av","in","out","ltIni","ltFim","v"]);
+const RASC_ID = new Set(["id","eq","k"]);
+const idSeguro = v => typeof v==="string" && /^[\w-]{1,40}$/.test(v);
+function limparRascunho(x, fundo=0){
+  if(fundo>12) return null;
+  if(Array.isArray(x)) return x.slice(0,2000).map(v=>limparRascunho(v, fundo+1));
+  if(x===null || typeof x!=="object") return (typeof x==="string") ? x.slice(0,5000) : (typeof x==="number" ? (isFinite(x)?x:0) : (typeof x==="boolean" ? x : null));
+  const o={};
+  for(const [k,v] of Object.entries(x)){
+    if(k==="__proto__" || k==="constructor" || k==="prototype" || !/^[\w .\/:-]{1,60}$/.test(k)) continue;
+    if(RASC_ID.has(k)) { o[k] = idSeguro(v) ? v : (typeof v==="number" && isFinite(v) ? v : uid()); continue; }
+    if(RASC_NUM.has(k)) { if(v===null || v==="" || v===undefined){ o[k]=v??null; continue; } const n=Number(v); o[k] = isFinite(n) ? n : null; continue; }
+    o[k]=limparRascunho(v, fundo+1);
+  }
+  return o;
+}
 function usarRascunho(){
   const a=rascAviso, k=a.key, d=S.dias[k] ||= {linhas:[], status:{}, ordens:{}, envios:[], motivo:"", equipes:[], anexos:[], rdo:{clima:{}, cond:{}, parada:"", noite:false}, v:2};
-  let c={}; try{ c=JSON.parse(a.conteudo); }catch(e){ toast("Não consegui ler o rascunho."); return; }
+  let c={}; try{ c=limparRascunho(JSON.parse(a.conteudo)); }catch(e){ toast("Não consegui ler o rascunho."); return; }
+  if(!c || typeof c!=="object" || Array.isArray(c)){ toast("Não consegui ler o rascunho."); return; }
   Object.assign(d, {equipes:c.equipes||[], linhas:c.linhas||[], ordens:c.ordens||{}, status:c.status||{}, rdo:c.rdo||d.rdo, motivo:c.motivo||"", v:c.v||2});
   const ids=new Set(d.equipes.map(e=>e.id)); (d.anexos||[]).filter(x=>!ids.has(x.eq)).forEach(x=>idbDel("anexos",x.id)); d.anexos=(d.anexos||[]).filter(x=>ids.has(x.eq));
   if(c.enc) S.enc=c.enc; d.rascBase=a.atualizado; rascUlt[k]=a.conteudo; rascAviso=null;
@@ -353,6 +378,11 @@ function usarRascunho(){
 }
 function manterLocal(){ const a=rascAviso, d=S.dias[a.key]; if(d) d.rascBase=a.atualizado; rascAviso=null; renderApont(); enviarRascunho(true); }
 async function apagarRascunho(empresa, dataISO){ try{ await fetch(ENVIO_URL,{method:"POST", headers:{"Content-Type":"text/plain;charset=utf-8"}, body:JSON.stringify({chave:ENVIO_CHAVE, acao:"apagarRascunho", empresa, data:dataISO})}); }catch(e){} }
+document.addEventListener("click", ev=>{ const b=ev.target.closest("[data-espick]"); if(!b) return;
+  const d=day(), eq=findEq(b.dataset.eq), o=eq && eq.ordens.find(x=>x.k===b.dataset.k), x=servicos().find(y=>y.sk===b.dataset.espick); if(!o || !x) return;
+  o.fora=false; o.sem=false; o.setor=x.area; o.solicitante=x.sub; o.sk=x.sk; o.desc=x.desc; o.local=x.local; o.ordem = x.ordens.length===1 ? x.ordens[0] : "";
+  syncTudo(d); save(); renderApont(); const c=document.querySelector(`[data-ok="${o.k}"]`); c && c.scrollIntoView({block:"start"});
+  toast(x.ordens.length>1 ? "Serviço escolhido. Escolha qual das ordens." : "Serviço e ordem preenchidos."); });
 document.addEventListener("click", ev=>{ const b=ev.target.closest("[data-rasc-usar],[data-rasc-manter]"); if(!b || !rascAviso) return; if(b.hasAttribute("data-rasc-usar")) usarRascunho(); else manterLocal(); });
 let curDate = todayISO(), tab = "apont", splitOpen = null;
 
@@ -379,8 +409,51 @@ function day(d=curDate){ const x = S.dias[dkey(d)] ||= {linhas:[], status:{}, or
   x.ordens ||= {}; x.envios ||= []; x.anexos ||= []; x.status ||= {}; return migrar(x); }
 // ordens existem só dentro do dia em que foram lançadas (sem histórico)
 const ordens = () => Object.values(day().ordens);
+/* base de ordens do Entressafra (base.json, gerado da planilha de importação) */
+let BES=null, BES_ERR="";
+async function carregarBase(){
+  try{ const r=await fetch("base.json",{cache:"no-cache"}); if(!r.ok) throw 0; const j=await r.json(), D=j.d;
+    const s=j.s.map(x=>({mod:D[x[0]], rec:D[x[1]], area:D[x[2]], sub:D[x[3]], desc:x[4], local:x[5], ordem:x[6]||"", q:x[7], nops:x[8], h:x[9], dloc:x[10]||""}));
+    s.forEach(x=>x.sk=x.desc+"¦"+x.local+"¦"+x.ordem);
+    const qd={}; s.forEach(x=>{ const k=x.mod+"¦"+x.rec; (qd[k] ||= {})[x.q]=((qd[k]||{})[x.q]||0)+1; });
+    BES={s, mods:[...new Set(s.map(x=>x.mod))].sort((a,b)=>a.localeCompare(b,"pt")),
+      areas:[...new Set(s.map(x=>x.area))].filter(a=>a!=="(sem área)").sort((a,b)=>a.localeCompare(b,"pt")),
+      qPadrao:(m,r)=>{ const c=qd[m+"¦"+r]||{}; return +(Object.keys(c).sort((a,b)=>c[b]-c[a])[0]||1); } };
+  }catch(e){ BES_ERR="Não foi possível carregar a base de ordens. Abra o formulário com internet uma vez."; }
+  if(tab==="apont" && passo===3 && S.empresa) renderApont();
+}
+/* busca de serviço: todas as palavras precisam aparecer (sem acento, sem maiúscula) na descrição, ordem, local, área ou sub-área */
+const semAc = t => String(t||"").normalize("NFD").replace(/[\u0300-\u036f]/g,"").toLowerCase();
+function buscarServicos(q, max=15){
+  const ps=semAc(q).split(/\s+/).filter(Boolean); if(!ps.length || (ps.join("").length<3)) return null;
+  const out=[]; for(const x of servicos()){ const h=x._h || (x._h=semAc([x.desc,x.local,x.dloc,x.area,x.sub,x.ordens.join(" ")].join(" ")));
+    if(ps.every(w=>h.includes(w))){ const dd=x._d || (x._d=semAc(x.desc+" "+x.ordens.join(" "))); out.push([ps.every(w=>dd.includes(w))?0:1, x]); if(out.length>400) break; } }
+  return out.sort((a,b)=>a[0]-b[0]).slice(0,max+1).map(v=>v[1]); // primeiro o que bate na descrição/ordem
+}
+function mostrarBusca(inp){
+  const box=document.getElementById("esres-"+inp.dataset.esq); if(!box) return; const r=buscarServicos(inp.value);
+  if(r===null){ box.innerHTML=""; return; }
+  box.innerHTML = !r.length ? `<div class="vazio">Nada encontrado. Tente outra palavra, ou marque “Ordem fora da base”.</div>`
+    : r.slice(0,15).map(x=>`<button type="button" data-espick="${esc(x.sk)}" data-eq="${inp.dataset.eq}" data-k="${inp.dataset.esq}">${esc(x.desc)}${x.ordens.length?` · <b class="mono">${x.ordens.join(", ")}</b>`:""}<small>${esc(x.area)} › ${esc(x.sub)}${x.local?" · "+esc(x.local):""}</small></button>`).join("")
+      + (r.length>15?`<div class="vazio">Mais de 15 resultados: digite mais palavras para filtrar.</div>`:"");
+}
+/* serviço sem ordem: recebe um código "SEM ORDEM n" só para separar as linhas do dia */
+function semOrdemId(d, o){ const usados=new Set(d.equipes.flatMap(e=>e.ordens).filter(x=>x!==o).map(x=>x.ordem)); let n=1; while(usados.has("SEM ORDEM "+n)) n++; return "SEM ORDEM "+n; }
+const uniq = a => [...new Set(a)].sort((x,y)=>x.localeCompare(y,"pt"));
+const recursosDe = m => BES ? uniq(BES.s.filter(x=>x.mod===m).map(x=>x.rec)) : [];
+const servEq = eq => BES ? BES.s.filter(x=>x.mod===eq.mod && x.rec===eq.rec) : [];
+/* serviços da base, sem depender do recurso: área + sub-área + descrição + local, com as ordens que existirem */
+let SERV=null;
+function servicos(){ if(SERV || !BES) return SERV||[]; const m=new Map();
+  BES.s.forEach(x=>{ const k=[x.area,x.sub,x.desc,x.local].join("¦"); let v=m.get(k);
+    if(!v){ v={sk:k, area:x.area, sub:x.sub, desc:x.desc, local:x.local, dloc:x.dloc, ordens:new Set(), recs:new Set()}; m.set(k,v); }
+    if(x.ordem) v.ordens.add(x.ordem); v.recs.add(x.rec); });
+  SERV=[...m.values()].map(v=>({...v, ordens:[...v.ordens].sort(), recs:[...v.recs].sort()})).sort((a,b)=>a.desc.localeCompare(b.desc,"pt")); return SERV; }
 const findOrd = n => day().ordens[n];
 const pkey = l => l.nome;
+const qtdL = l => 1;
+const hhL = l => Math.max(0,total(l))*qtdL(l);
+const pessoasDe = ls => new Set(ls.map(pkey)).size;
 
 function toast(msg){ const t=$("toast"); t.textContent=msg; t.hidden=false; clearTimeout(toast._t); toast._t=setTimeout(()=>t.hidden=true, 3200); }
 
@@ -416,7 +489,7 @@ function render(){
   $("vPick").hidden = has; document.querySelector(".tabs").hidden = !has;
   $("vApont").hidden = !has || tab!=="apont"; $("vCad").hidden = !has || tab!=="cad"; $("vHist").hidden = !has || tab!=="hist";
   $("bar").hidden = !has || tab!=="apont";
-  $("hTitle").textContent = has ? S.empresa : "Apontamento de Terceiros";
+  $("hTitle").textContent = has ? S.empresa : "Apontamento Terceiros Entressafra";
   if(!has){ renderPick(); return; }
   if(tab==="apont") renderApont(); else if(tab==="cad") renderCad(); else renderHist();
 }
@@ -437,7 +510,7 @@ function histChip(ev){ const u=ev[ev.length-1]; if(!u) return '<span class="chip
 function renderHist(){
   const rows = Object.entries(S.dias).filter(([k,v])=>k.startsWith(S.empresa+"|") && v.linhas.length).sort((a,b)=>b[0].localeCompare(a[0]));
   $("tHist").innerHTML = rows.length ? `<tr><th>Data</th><th>Pessoas</th><th>HH</th><th>Status</th><th></th></tr>` + rows.map(([k,v])=>{ const d=k.split("|")[1];
-    return `<tr><td class="mono">${d.split("-").reverse().join("/")}</td><td>${new Set(v.linhas.map(pkey)).size}</td><td class="mono">${durTxt(v.linhas.reduce((a,l)=>a+Math.max(0,total(l)),0))}</td><td>${histChip(v.envios||[])}</td><td><button class="btn small" data-open="${d}">Abrir</button></td></tr>`; }).join("")
+    return `<tr><td class="mono">${d.split("-").reverse().join("/")}</td><td>${pessoasDe(v.linhas)}</td><td class="mono">${durTxt(hhDe(v.linhas))}</td><td>${histChip(v.envios||[])}</td><td><button class="btn small" data-open="${d}">Abrir</button></td></tr>`; }).join("")
     : `<tr><td><div class="empty">Nenhum dia salvo ainda.</div></td></tr>`;
 }
 
@@ -481,7 +554,18 @@ function renderSetores(){
   box.innerHTML = `<tr><th>Setor</th><th>E-mails (cópia)</th></tr>` + SETORES_LINS.map(([s,r])=>`<tr><td><b>${esc(s)}</b><br><span class="hint">${esc(r)}</span></td>
     <td><input data-adm-setor="${esc(s)}" value="${esc(em[s]||"")}" placeholder="ninguém por enquanto" style="min-height:38px" aria-label="E-mails do setor ${esc(s)}" autocomplete="off"></td></tr>`).join("");
 }
-async function carregarSetores(){ try{ const j=await admPost({acao:"setores", senha:ADM.senha}); ADM.setores = j.ok ? (j.setores||{}) : {}; if(!j.ok) $("admSetSave").innerHTML=`<span class="chip warn">Atualize o script do Google</span>`; }catch(e){ ADM.setores={}; } renderSetores(); }
+function renderEmailsEmp(){
+  const box=$("tAdmEmpMail"); if(!box) return; const em=ADM.emailsEmp||{};
+  box.innerHTML = `<tr><th>Empresa</th><th>E-mails (cópia)</th></tr>` + CAD.empresas.map(e=>`<tr><td><b>${esc(e.nome)}</b></td>
+    <td><input data-adm-emp-mail="${esc(e.nome)}" value="${esc(em[e.nome]||"")}" placeholder="ninguém por enquanto" style="min-height:38px" aria-label="E-mails da empresa ${esc(e.nome)}" autocomplete="off" inputmode="email"></td></tr>`).join("");
+}
+async function salvarEmailsEmp(){
+  const el=$("admEmpMailSave"); el.innerHTML=`<span class="chip info">Salvando…</span>`;
+  try{ const j=await admPost({acao:"salvarEmailsEmpresas", senha:ADM.senha, empresas:ADM.emailsEmp});
+    el.innerHTML = j.ok ? `<span class="chip ok">Salvo</span>` : `<span class="chip err">${j.erro==="senha incorreta"?"Senha incorreta":"Não salvou: atualize o script do Google"}</span>`; }
+  catch(e){ el.innerHTML=`<span class="chip err">Sem internet · não salvou</span>`; }
+}
+async function carregarSetores(){ try{ const j=await admPost({acao:"setores", senha:ADM.senha}); ADM.setores = j.ok ? (j.setores||{}) : {}; ADM.emailsEmp = j.ok ? (j.empresas||{}) : {}; renderEmailsEmp(); if(!j.ok) $("admSetSave").innerHTML=`<span class="chip warn">Atualize o script do Google</span>`; }catch(e){ ADM.setores={}; } renderSetores(); }
 async function salvarSetores(){
   const el=$("admSetSave"); el.innerHTML=`<span class="chip info">Salvando…</span>`;
   try{ const j=await admPost({acao:"salvarSetores", senha:ADM.senha, setores:ADM.setores});
@@ -492,11 +576,11 @@ function renderAdmin(){
   const on=!!ADM.senha; $("admLogin").hidden=on; $("admPanel").hidden=!on; if(!on) return;
   const re=$("relEmp"), atual=re.value; re.innerHTML=CAD.empresas.map(e=>`<option ${e.nome===atual?"selected":""}>${esc(e.nome)}</option>`).join("");
   if(!$("relDe").value){ const [a,b]=periodoPadrao(); $("relDe").value=a; $("relAte").value=b; }
-  if(!ADM.setores){ ADM.setores={}; carregarSetores(); } else renderSetores();
-  $("tAdmEmp").innerHTML = `<tr><th>Empresa</th><th>Link</th><th>Pessoas</th><th></th></tr>` + CAD.empresas.map(e=>`<tr>
-    <td><b>${esc(e.nome)}</b></td><td class="mono" style="user-select:all">#${esc(e.slug)}</td><td class="mono">${(CAD.funcionarios[e.nome]||[]).length}</td>
-    <td><div class="row"><button class="btn small" data-adm-sel="${esc(e.nome)}">Funcionários</button>
-    <button class="btn small ghost danger" data-adm-rme="${esc(e.nome)}">${ADM.conf==="e:"+e.nome?"Confirmar remoção":"Remover"}</button></div></td></tr>`).join("");
+  if(!ADM.setores){ ADM.setores={}; ADM.emailsEmp={}; carregarSetores(); } else { renderSetores(); renderEmailsEmp(); }
+  $("tAdmEmp").innerHTML = `<tr><th>Empresa</th><th>Link</th><th>Pessoas</th></tr>` + CAD.empresas.map(e=>`<tr>
+    <td><b>${esc(e.nome)}</b><div class="row" style="margin-top:8px"><button class="btn small" data-adm-sel="${esc(e.nome)}">Funcionários</button>
+    <button class="btn small ghost danger" data-adm-rme="${esc(e.nome)}">${ADM.conf==="e:"+e.nome?"Confirmar remoção":"Remover"}</button></div></td>
+    <td class="mono" style="user-select:all">#${esc(e.slug)}</td><td class="mono">${(CAD.funcionarios[e.nome]||[]).length}</td></tr>`).join("");
   const sel = ADM.sel && CAD.empresas.some(e=>e.nome===ADM.sel) ? ADM.sel : null;
   $("admFuncCard").hidden = !sel; if(!sel) return;
   const fs=[...(CAD.funcionarios[sel]||[])].sort((a,b)=>a.nome.localeCompare(b.nome,"pt"));
@@ -536,7 +620,7 @@ document.addEventListener("click", ev=>{
     case "bAdmin": tab="admin"; render(); break;
     case "bAdmBack": tab="apont"; S.empresa=null; render(); break;
     case "bRel": baixarPeriodo(); break;
-    case "bAdmOut": ADM.setores=null; ADM.senha=null; ADM.sel=null; tab="apont"; S.empresa=null; render(); fetchCad(); break;
+    case "bAdmOut": ADM.setores=null; ADM.emailsEmp=null; ADM.senha=null; ADM.sel=null; tab="apont"; S.empresa=null; render(); fetchCad(); break;
     case "bAdmEnter": admLogin(); break;
     case "bAdmAddEmp": admAddEmp(); break;
     case "bAdmAddF": admAddF(); break;
@@ -546,6 +630,9 @@ document.addEventListener("click", ev=>{
 });
 document.addEventListener("change", ev=>{
   const t=ev.target;
+  if(t.dataset && t.dataset.admEmpMail!==undefined){ const v=t.value.split(/[,;\s]+/).map(x=>x.trim()).filter(Boolean);
+    const bad=v.filter(x=>!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(x)); if(bad.length){ toast("E-mail inválido: "+bad.join(", ")); return; }
+    t.value=v.join(", "); (ADM.emailsEmp ||= {})[t.dataset.admEmpMail]=t.value; salvarEmailsEmp(); return; }
   if(t.dataset && t.dataset.admSetor!==undefined){ const v=t.value.split(/[,;\s]+/).map(x=>x.trim()).filter(Boolean);
     const bad=v.filter(x=>!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(x)); if(bad.length){ toast("E-mail inválido: "+bad.join(", ")); return; }
     t.value=v.join(", "); (ADM.setores ||= {})[t.dataset.admSetor]=t.value; salvarSetores(); return; }
@@ -601,9 +688,9 @@ async function baixarPeriodo(){
     if(!L.length){ msg.textContent=`Nenhum apontamento recebido de ${emp} entre ${fmtD(de)} e ${fmtD(ate)}.`; return; }
     L.sort((a,b)=>a.iso.localeCompare(b.iso)||String(a.equipe).localeCompare(String(b.equipe))||a.nome.localeCompare(b.nome,"pt"));
     const T=m=>m==null?"":tv(m), D=m=>({s:4, v:(m/1440).toFixed(10)});
-    const ab1={nome:"APONTAMENTO", head:["DATA","EQUIPE","MATRÍCULA","COLABORADOR","ENTRADA","SAÍDA ALMOÇO","VOLTA ALMOÇO","SAÍDA","TOTAL","ORDEM","SETOR","RESPONSÁVEL DO SETOR","DESCRIÇÃO SERVIÇOS","STATUS DA ORDEM","INÍCIO ESPERA LT","FIM ESPERA LT","TEMPO ESPERA LT","OBSERVAÇÃO","ENCARREGADO","ENVIO Nº"],
-      widths:[11,11,12,32,9,13,13,9,9,11,20,20,48,16,12,12,12,30,20,9],
-      rows:L.map(r=>[{s:2,v:serial(r.iso)}, r.equipe||"", r.mat||"", r.nome, T(hmMin(r.entrada)), T(hmMin(r.saidaAlm)), T(hmMin(r.voltaAlm)), T(hmMin(r.saida)), D(r.tot), Number(r.ordem)||r.ordem, r.setor||"", r.solicitante||"", r.desc||"", r.status||"", T(hmMin(r.ltIni)), T(hmMin(r.ltFim)), r.lt!=null?D(r.lt):"", r.obs||"", r.encarregado||"", Number(r.envio)||""])};
+    const ab1={nome:"APONTAMENTO", head:["DATA","EQUIPE","MODALIDADE","RECURSO","MATRÍCULA","COLABORADOR","ENTRADA","SAÍDA ALMOÇO","VOLTA ALMOÇO","SAÍDA","TOTAL","ORDEM","ÁREA","SUB-ÁREA","LOCAL DE INSTALAÇÃO","DESCRIÇÃO SERVIÇOS","STATUS DA ORDEM","INÍCIO ESPERA LT","FIM ESPERA LT","TEMPO ESPERA LT","OBSERVAÇÃO","ENCARREGADO","ENVIO Nº"],
+      widths:[11,11,18,12,12,32,9,13,13,9,9,11,22,26,30,48,16,12,12,12,30,20,9],
+      rows:L.map(r=>[{s:2,v:serial(r.iso)}, r.equipe||"", r.modalidade||"", r.recurso||"", r.mat||"", r.nome, T(hmMin(r.entrada)), T(hmMin(r.saidaAlm)), T(hmMin(r.voltaAlm)), T(hmMin(r.saida)), D(r.tot), Number(r.ordem)||r.ordem, r.setor||"", r.solicitante||"", r.local||"", r.desc||"", r.status||"", T(hmMin(r.ltIni)), T(hmMin(r.ltFim)), r.lt!=null?D(r.lt):"", r.obs||"", r.encarregado||"", Number(r.envio)||""])};
     const dias=[...new Set(L.map(r=>r.iso))].sort(), pes={};
     L.forEach(r=>{ const k=r.nome; (pes[k] ||= {mat:r.mat||"", nome:r.nome, d:{}}).d[r.iso]=(pes[k].d[r.iso]||0)+r.tot; if(r.mat) pes[k].mat=r.mat; });
     const ab2={nome:"RESUMO", head:["COLABORADOR","MATRÍCULA","DIAS TRABALHADOS","TOTAL HH",...dias.map(fmtD)], widths:[32,12,10,10,...dias.map(()=>9)],
@@ -611,9 +698,9 @@ async function baixarPeriodo(){
     const tdia=dias.map(x=>L.filter(r=>r.iso===x).reduce((a,r)=>a+r.tot,0)); ab2.rows.push(["TOTAL DO DIA","","",D(tdia.reduce((a,b)=>a+b,0)),...tdia.map(D)]);
     const ords={}; L.forEach(r=>{ const o=(ords[r.ordem] ||= {ordem:r.ordem, setor:r.setor, resp:r.solicitante, desc:r.desc, status:r.status, hh:0, dias:new Set(), pes:new Set(), lt:{} , ult:""});
       o.hh+=r.tot; o.dias.add(r.iso); o.pes.add(r.nome); if(r.lt!=null) o.lt[r.iso]=r.lt; if(r.iso>=o.ult){ o.ult=r.iso; o.status=r.status; o.desc=r.desc||o.desc; } });
-    const ab3={nome:"ORDENS", head:["ORDEM","SETOR","RESPONSÁVEL DO SETOR","DESCRIÇÃO SERVIÇOS","STATUS (ÚLTIMO DIA)","DIAS","PESSOAS","TOTAL HH","ESPERA LT TOTAL"], widths:[11,20,20,48,16,8,9,10,12],
+    const ab3={nome:"ORDENS", head:["ORDEM","ÁREA","SUB-ÁREA","DESCRIÇÃO SERVIÇOS","STATUS (ÚLTIMO DIA)","DIAS","PESSOAS","TOTAL HH","ESPERA LT TOTAL"], widths:[11,20,20,48,16,8,9,10,12],
       rows:Object.values(ords).sort((a,b)=>String(a.ordem).localeCompare(String(b.ordem))).map(o=>{ const lt=Object.values(o.lt).reduce((a,b)=>a+b,0); return [Number(o.ordem)||o.ordem, o.setor||"", o.resp||"", o.desc||"", o.status||"", o.dias.size, o.pes.size, D(o.hh), lt?D(lt):""]; })};
-    const blob=buildXlsxMulti([ab1,ab2,ab3]), nome=`APONT_PERIODO_${empSlug(emp)}_${de}_a_${ate}.xlsx`;
+    const blob=buildXlsxMulti([ab1,ab2,ab3]), nome=`APONT_ES_PERIODO_${empSlug(emp)}_${de}_a_${ate}.xlsx`;
     if(downloadsP){ const dl=await downloadsP; if(dl){ try{ await dl.save({filename:nome, data:blob}); msg.textContent=`Planilha baixada: ${L.length} linhas, ${dias.length} dias.`; return; }catch(e){ if(e?.code==="declined") return; } } }
     dlBlob(blob, nome); msg.textContent=`Planilha baixada: ${L.length} linhas, ${dias.length} dias.`;
   }catch(e){ msg.textContent="Sem conexão com o servidor."; }
@@ -646,24 +733,25 @@ let downloadsP = null;
 try { if(window.claude?.use) downloadsP = window.claude.use("downloads").catch(()=>null); } catch(e){}
 
 function buildDay(){
-  const d=day(), head=["EMPRESA","DATA","EQUIPE","MATRÍCULA","COLABORADOR","ENTRADA","SAÍDA ALMOÇO","VOLTA ALMOÇO","SAÍDA","TOTAL","ORDEM","SETOR","RESPONSÁVEL DO SETOR","DESCRIÇÃO SERVIÇOS","STATUS DA ORDEM","INÍCIO ESPERA LT","FIM ESPERA LT","TEMPO ESPERA LT","OBSERVAÇÃO","ENCARREGADO"];
+  const d=day(), head=["EMPRESA","DATA","EQUIPE","MODALIDADE","RECURSO","MATRÍCULA","COLABORADOR","ENTRADA","SAÍDA ALMOÇO","VOLTA ALMOÇO","SAÍDA","TOTAL","ORDEM","ÁREA","SUB-ÁREA","LOCAL DE INSTALAÇÃO","DESCRIÇÃO SERVIÇOS","STATUS DA ORDEM","FORA DA BASE","INÍCIO ESPERA LT","FIM ESPERA LT","TEMPO ESPERA LT","OBSERVAÇÃO","ENCARREGADO"];
+  const eqDe = l => d.equipes.find(e=>e.id===l.eq)||{}, oDe = l => (eqDe(l).ordens||[]).find(x=>x.k===l.ok)||{};
   const eqN = l => (d.equipes.find(e=>e.id===l.eq)||{}).n || 0;
   const lin=[...d.linhas].sort((a,b)=>eqN(a)-eqN(b)||a.nome.localeCompare(b.nome,"pt")||a.in-b.in);
   const rows = lin.map(l=>{ const o=findOrd(l.ordem)||{}; const ov=almOverlap(l);
     const ai = ov? Math.max(l.in,J.almIni):null, af = ov? Math.min(l.out,J.almFim):null;
-    return [S.empresa, {s:2,v:serial(curDate)}, eqN(l)?"Equipe "+eqN(l):"", matOf(l), l.nome, tv(l.in), ai!=null?tv(ai):"", af!=null?tv(af):"", tv(l.out%1440), {s:4,v:(total(l)/1440).toFixed(10)}, Number(l.ordem), o.setor||"", o.solicitante||respSetor(o.setor)||"", o.desc||"", d.status[l.ordem]||o.status||"",
+    return [S.empresa, {s:2,v:serial(curDate)}, eqN(l)?"Equipe "+eqN(l):"", eqDe(l).mod||"", eqDe(l).rec||"", matOf(l), l.nome, tv(l.in), ai!=null?tv(ai):"", af!=null?tv(af):"", tv(l.out%1440), {s:4,v:(total(l)/1440).toFixed(10)}, Number(l.ordem)||l.ordem, o.setor||"", o.solicitante||"", o.local||"", o.desc||"", d.status[l.ordem]||o.status||"", oDe(l).fora?"SIM":"",
       temLT(o)?tv(o.ltIni):"", temLT(o)?tv(o.ltFim):"", temLT(o)?{s:4,v:((o.ltFim-o.ltIni)/1440).toFixed(10)}:"", l.obs||"", S.enc.trim()]; });
-  const blob = buildXlsx(rows, head, [16,11,11,12,32,9,13,13,9,9,11,22,20,48,16,12,12,12,30,20]);
+  const blob = buildXlsx(rows, head, [16,11,11,18,12,12,32,9,13,13,9,9,11,22,26,30,48,16,11,12,12,12,30,20]);
   const envioN = d.envios.length+1, br=curDate.split("-").reverse().join("/");
-  const fname = `APONT_${empSlug(S.empresa)}_${curDate}${envioN>1?"_REENVIO"+envioN:""}.xlsx`;
-  const hh=lin.reduce((a,l)=>a+Math.max(0,total(l)),0), n=new Set(lin.map(pkey)).size, nOrd=new Set(lin.map(l=>l.ordem)).size;
-  const subject = `APONTAMENTO | ${S.empresa} | ${br}`;
+  const fname = `APONT_ES_${empSlug(S.empresa)}_${curDate}${envioN>1?"_REENVIO"+envioN:""}.xlsx`;
+  const hh=hhDe(lin), n=pessoasDe(lin), nOrd=new Set(lin.map(l=>l.ordem)).size;
+  const subject = `APONTAMENTO ENTRESSAFRA | ${S.empresa} | ${br}`;
   const body = [`Segue em anexo o apontamento de ${S.empresa} do dia ${br} (${WD[new Date(curDate+"T12:00:00").getDay()]}).`, "",
     `Encarregado: ${S.enc.trim()}`, `Pessoas: ${n} | Ordens: ${nOrd} | Equipes: ${d.equipes.length}`, "",
-    ...d.equipes.map(eq=>`${eqNome(eq)}: ${eq.membros.length} pessoa(s) · ordem(ns) ${eq.ordens.map(o=>o.ordem).join(", ")}`), "",
+    ...d.equipes.map(eq=>`${eqNome(eq)} · ${eq.rec} (${eq.mod}): ${eq.membros.length} pessoa(s) · ordem(ns) ${eq.ordens.map(o=>o.ordem).join(", ")}`), "",
     `RDO em PDF anexo: um arquivo por equipe (${d.equipes.length}).`,
     ...(envioN>1?["", `REENVIO ${envioN} (substitui o envio anterior)`, `Motivo: ${(d.motivo||"").trim()}`]:[]),
-    "", "Enviado pelo formulário de Apontamento de Terceiros."].join("\r\n");
+    "", "Enviado pelo formulário de Apontamento Terceiros Entressafra."].join("\r\n");
   return {blob, fname, subject, body, d};
 }
 const matOf = l => l.mat || (funcs().find(f=>f.nome===l.nome)||{}).mat || "";
@@ -711,7 +799,8 @@ async function buildEml(blob, fname, subject, body, extras){
 function payloadLinhas(d){
   return [...d.linhas].sort((a,b)=>a.nome.localeCompare(b.nome,"pt")||a.in-b.in).map(l=>{ const o=findOrd(l.ordem)||{}, ov=almOverlap(l);
     const eq=d.equipes.find(e=>e.id===l.eq);
-    return {equipe:eq?eqNome(eq):"", mat:matOf(l), nome:l.nome, ordem:l.ordem, entrada:hm(l.in), saidaAlm:ov?hm(Math.max(l.in,J.almIni)):"", voltaAlm:ov?hm(Math.min(l.out,J.almFim)):"",
+    const oe=eq?(eq.ordens.find(x=>x.k===l.ok)||{}):{};
+    return {equipe:eq?eqNome(eq):"", mat:matOf(l), nome:l.nome, modalidade:eq?eq.mod||"":"", recurso:eq?eq.rec||"":"", local:o.local||"", fora:oe.fora?"SIM":"", ordem:l.ordem, entrada:hm(l.in), saidaAlm:ov?hm(Math.max(l.in,J.almIni)):"", voltaAlm:ov?hm(Math.min(l.out,J.almFim)):"",
       saida:hm(l.out), total:hm(total(l)), setor:o.setor||"", solicitante:o.solicitante||respSetor(o.setor)||"", desc:o.desc||"", status:d.status[l.ordem]||o.status||"", obs:l.obs||"",
       ltIni:temLT(o)?hm(o.ltIni):"", ltFim:temLT(o)?hm(o.ltFim):"", ltTempo:temLT(o)?hm(o.ltFim-o.ltIni):""}; });
 }
@@ -785,7 +874,7 @@ async function sendMail(){
   const payload = {chave:ENVIO_CHAVE, id, empresa:S.empresa, data:curDate.split("-").reverse().join("/"), assunto:subject,
     corpo: body,
     nomeArquivo:fname, arquivo:await b64(blob), anexos, envio:envioN, motivo:envioN>1?motivo:"", encarregado:S.enc.trim(),
-    pessoas:new Set(d.linhas.map(pkey)).size, linhas:payloadLinhas(d)};
+    pessoas:pessoasDe(d.linhas), periodo:"entressafra", linhas:payloadLinhas(d)};
   d.envios.push({id, em:new Date().toISOString(), motivo:envioN>1?motivo:"", status:"pendente"}); d.motivo=""; d.rascEnviado=JSON.stringify(snapDia(d)); clearTimeout(rascTimer);
   const meta={id, empresa:S.empresa, dataISO:curDate};
   const guardou = await idbPut("fila", {...meta, payload, url:ENVIO_URL});
@@ -937,7 +1026,7 @@ function novoPdf(){
       return obj([`<< /Type /Page /Parent 2 0 R /MediaBox [0 0 ${PW} ${PH}] /Resources << /Font << /F1 ${f1} 0 R /F2 ${f2} 0 R >> /XObject << ${[...pg.xo].map(i=>`/Im${i} ${im[i]} 0 R`).join(" ")} >> >> /Contents ${cid} 0 R >>`]); });
     objs[0]=["<< /Type /Catalog /Pages 2 0 R >>"];
     objs[1]=[`<< /Type /Pages /Kids [${kids.map(k=>k+" 0 R").join(" ")}] /Count ${kids.length} >>`];
-    objs[2]=[`<< /Title ${pstr(title)} /Author (Lins Agroindustrial) /Producer (Apontamento de Terceiros) >>`];
+    objs[2]=[`<< /Title ${pstr(title)} /Author (Lins Agroindustrial) /Producer (Apontamento Terceiros Entressafra) >>`];
     const parts=[L("%PDF-1.4\n%\xE2\xE3\xCF\xD3\n")]; let len=parts[0].length; const offs=[];
     const push = x => { const u = typeof x==="string" ? L(x) : x; parts.push(u); len+=u.length; };
     objs.forEach((o,i)=>{ offs.push(len); push(`${i+1} 0 obj\n`); o.forEach(push); push("\nendobj\n"); });
@@ -954,10 +1043,10 @@ async function fotoJpeg(blob){
   const b=await new Promise(ok=>cv.toBlob(ok,"image/jpeg",0.72)); if(!b) throw new Error("foto");
   return {bytes:new Uint8Array(await b.arrayBuffer()), w:cv.width, h:cv.height};
 }
-const rdoNome = (envioN, n) => `RDO_${empSlug(S.empresa)}_${curDate}${n?"_EQUIPE"+n:""}${envioN>1?"_REENVIO"+envioN:""}.pdf`;
+const rdoNome = (envioN, n) => `RDO_ES_${empSlug(S.empresa)}_${curDate}${n?"_EQUIPE"+n:""}${envioN>1?"_REENVIO"+envioN:""}.pdf`;
 // o RDO de cada equipe: as condições do dia + só as pessoas, ordens, ocorrências, equipamentos e fotos da equipe
 const vdEquipe = (d,eq) => ({linhas:d.linhas.filter(l=>l.eq===eq.id), ordens:d.ordens, status:d.status, envios:d.envios, motivo:d.motivo,
-  anexos:(d.anexos||[]).filter(a=>a.eq===eq.id), equipeNome:eqNome(eq), equipeN:eq.n, membros:eq.membros,
+  anexos:(d.anexos||[]).filter(a=>a.eq===eq.id), equipeNome:eqNome(eq)+(eq.rec?" · "+eq.rec:""), equipeN:eq.n, membros:eq.membros,
   rdo:{clima:d.rdo.clima, cond:d.rdo.cond, parada:d.rdo.parada, ord:eq.rdo.ord, ocorr:eq.rdo.ocorr, equip:eq.rdo.equip, semOcorr:eq.rdo.semOcorr}});
 
 async function buildRdo(d=day(), envioN=d.envios.length+1){
@@ -990,7 +1079,7 @@ async function buildRdo(d=day(), envioN=d.envios.length+1){
 
   /* página 1: identificação */
   cab(true);
-  const hh=lin.reduce((a,l)=>a+Math.max(0,total(l)),0), nP=new Set(lin.map(pkey)).size, ords=ordensDia(d);
+  const hh=hhDe(lin), nP=pessoasDe(lin), ords=ordensDia(d);
   const cel=[["Empresa",S.empresa+(d.equipeNome?" · "+d.equipeNome:"")],["Data",`${br} (${wd})`],["Encarregado",S.enc.trim()||"—"],["Efetivo",`${nP} ${nP>1?"pessoas":"pessoa"}`],["Horas-homem",durTxt(hh)],["Ordens",`${ords.length} ${ords.length>1?"ordens":"ordem"}`]];
   const cw3=CW/3; P.box(M, y, CW, 64, COR.ln, .7); P.line(M, y+32, M+CW, y+32, COR.ln); P.line(M+cw3, y, M+cw3, y+64, COR.ln); P.line(M+2*cw3, y, M+2*cw3, y+64, COR.ln);
   cel.forEach(([l,v],i)=>{ const x=M+(i%3)*cw3+8, yy=y+(i>2?32:0); P.text(x, yy+11, l.toUpperCase(), {sz:6.8, c:COR.mut}); P.text(x, yy+25, P.fit(v,"b",10.5,cw3-16), {f:"b", sz:10.5}); });
@@ -1010,11 +1099,12 @@ async function buildRdo(d=day(), envioN=d.envios.length+1){
     const ord=d.ordens[o]||{}, st=stOrd(o,d), av=avOrd(o,d), feito=((r.ord[o]||{}).feito||"").trim(), ls=lin.filter(l=>l.ordem===o).sort((a,b)=>a.nome.localeCompare(b.nome,"pt")||a.in-b.in);
     ensure(120);
     P.rect(M, y, CW, 22, COR.azul);
-    P.text(M+8, y+15, "ORDEM "+o, {f:"b", sz:10, c:[255,255,255]});
-    P.text(M+8+P.tw("ORDEM "+o,"b",10)+10, y+15, P.fit(ord.setor||"", "r", 9, CW*.45), {sz:9, c:[255,255,255]});
+    const tOrd = /^SEM ORDEM/.test(o) ? "SERVIÇO "+o : "ORDEM "+o;
+    P.text(M+8, y+15, tOrd, {f:"b", sz:10, c:[255,255,255]});
+    P.text(M+8+P.tw(tOrd,"b",10)+10, y+15, P.fit([ord.setor,ord.solicitante].filter(Boolean).join(" · "), "r", 9, CW*.5), {sz:9, c:[255,255,255]});
     P.text(M, y+15, st.toUpperCase(), {f:"b", sz:8, c:st==="Concluída"?COR.verde:[255,255,255], align:"right", w:CW-8});
     y+=30;
-    if(ord.solicitante) para("Responsável do setor: "+ord.solicitante, {sz:8.5, c:COR.mut});
+    if(ord.local) para("Local de instalação: "+ord.local, {sz:8.5, c:COR.mut});
     if(temLT(ord)){ ensure(26); const lh=20; P.rect(M, y, CW, lh, [255,234,210]); P.rect(M, y, 3, lh, COR.alerta);
       P.text(M+10, y+13.5, "Espera da LT:", {f:"b", sz:8.5}); P.text(M+10+P.tw("Espera da LT: ","b",8.5), y+13.5, ltTxt(ord), {sz:8.5}); y+=lh+6; }
     para("Serviço: "+(ord.desc||"—"), {sz:9});
@@ -1063,7 +1153,7 @@ async function buildRdo(d=day(), envioN=d.envios.length+1){
   P.pages.forEach((pg,i)=>{ P.cur=pg; const yb=P.H-36;
     P.line(M, yb, M+CW, yb, COR.ln);
     P.text(M, yb+12, `Lins Agroindustrial · RDO ${S.empresa}${d.equipeNome?" · "+d.equipeNome:""} · ${br}${envioN>1?" · reenvio "+envioN:""}`, {sz:7, c:COR.mut});
-    P.text(M, yb+22, `Gerado em ${ger} pelo formulário de Apontamento de Terceiros`, {sz:6.5, c:COR.mut});
+    P.text(M, yb+22, `Gerado em ${ger} pelo formulário de Apontamento Terceiros Entressafra`, {sz:6.5, c:COR.mut});
     P.text(M, yb+12, `Página ${i+1} de ${P.pages.length}`, {f:"b", sz:7, c:COR.azul, align:"right", w:CW}); });
   return {blob:P.build(`RDO ${S.empresa}${d.equipeNome?" "+d.equipeNome:""} ${br}`), nome:rdoNome(envioN, d.equipeN)};
 }
@@ -1086,7 +1176,7 @@ async function verRdo(eqId){
 /* ================= FLUXO EM TELAS (2 a 5) ================= */
 const SETORES_LINS = [["Produção de Açúcar","Guilherme Araújo"],["Evaporação","Guilherme Araújo"],["Cozimento","Guilherme Araújo"],["Centrifugação","Guilherme Araújo"],["Tratamento de Caldo Açúcar","Guilherme Araújo"],["Produção de Etanol","Lucas Gama"],["Destilaria","Lucas Gama"],["Fermentação","Lucas Gama"],["Filtro Lodo","Lucas Gama"],["Tratamento de Caldo Etanol","Lucas Gama"],["ETA","Paulo Idelfonso"],["ETEL","Paulo Idelfonso"],["Caldeira","Paulo Idelfonso"],["Extração","Julio César"],["Laboratórios","Evandro Araújo"],["Suprimentos","Ricardo Juvêncio"],["Manutenção","Everton Pinheiro"],["Armazenagem","Fabiano Leoncio"],["Levedura","Roberta Teixeira"],["Administrativo","Italo Jaloretto"],["Segurança","Italo Jaloretto"],["Ambulatório","Lívia Aparecida"],["Expedição/Checklist","Thiago Mussato"],["ETE","Adriano Calegari"],["Lubrificação","Bruno Santo"],["ENGMAN/Espessura","Bruno Santo"]];
 const respSetor = s => (SETORES_LINS.find(x=>x[0]===s)||[])[1] || "";
-const setorTxt = (s, r) => s ? s+((r||respSetor(s))?"-"+(r||respSetor(s)):"") : "";
+const setorTxt = (s, r) => [s, r].filter(Boolean).join(" · ");
 const temLT = o => o && o.ltIni!=null && o.ltFim!=null && o.ltFim>o.ltIni;
 const ltTxt = o => temLT(o) ? `início ${hm(o.ltIni)} · fim ${hm(o.ltFim)} · tempo de espera ${durTxt(o.ltFim-o.ltIni)}` : "";
 let passo = 2, fotoEq = null, confLimpar = null, confRm = null, trocaData = null;
@@ -1114,14 +1204,14 @@ function moverDia(de, para){
 const PASSOS = [[1,"Empresa"],[2,"Início"],[3,"Equipes"],[4,"Avanço"],[5,"Revisão"]];
 const eqNome = eq => "Equipe "+eq.n;
 const linhasEq = (d,eq) => d.linhas.filter(l=>l.eq===eq.id);
-const hhDe = ls => ls.reduce((a,l)=>a+Math.max(0,total(l)),0);
+const hhDe = ls => ls.reduce((a,l)=>a+hhL(l),0);
 const temNoite = l => l.in < EARLY || l.out > 1080;
 const findEq = id => day().equipes.find(e=>e.id===id);
 
-function novaEquipe(d){ const eq={id:"eq-"+uid(), n:d.equipes.length+1, membros:[], ordens:[], rdo:{ord:{}, ocorr:[], equip:[], semOcorr:false}}; d.equipes.push(eq); return eq; }
+function novaEquipe(d){ const eq={id:"eq-"+uid(), n:d.equipes.length+1, membros:[], mod:"", rec:"", qtd:1, ordens:[], rdo:{ord:{}, ocorr:[], equip:[], semOcorr:false}}; d.equipes.push(eq); return eq; }
 function renumerar(d){ d.equipes.forEach((e,i)=>e.n=i+1); }
 function novaOrdem(eq){
-  const o={k:uid(), ordem:"", setor:"", solicitante:"", desc:"", status:"Em andamento", in:J.entrada, out:J.saida, alm:true};
+  const o={k:uid(), ordem:"", setor:"", solicitante:"", local:"", sk:"", fora:false, desc:"", status:"Em andamento", in:J.entrada, out:J.saida, alm:true};
   const ult=eq.ordens[eq.ordens.length-1];
   if(ult){
     if(ult.out===J.saida && ult.in<J.almIni){ ult.out=J.almIni; ult.alm=false; toast("A ordem anterior ficou de "+hm(ult.in)+" às 11:30 e a nova de 12:30 às 16:48. Ajuste se for diferente."); }
@@ -1131,12 +1221,12 @@ function novaOrdem(eq){
 }
 // cada pessoa × ordem da equipe vira uma linha do apontamento
 function syncEquipe(d, eq){
-  eq.ordens.forEach(o=>{ if(o.ordem){ d.ordens[o.ordem]={ordem:o.ordem, setor:o.setor, solicitante:o.solicitante, desc:o.desc, status:o.status, ltIni:o.ltIni??null, ltFim:o.ltFim??null}; d.status[o.ordem]=o.status; } });
+  eq.ordens.forEach(o=>{ if(o.ordem){ d.ordens[o.ordem]={ordem:o.ordem, setor:o.setor, solicitante:o.solicitante, local:o.local||"", mod:eq.mod||"", desc:o.desc, status:o.status, ltIni:o.ltIni??null, ltFim:o.ltFim??null}; d.status[o.ordem]=o.status; } });
   d.linhas = d.linhas.filter(l=> l.eq!==eq.id || (eq.membros.includes(l.nome) && eq.ordens.some(o=>o.k===l.ok)));
   eq.ordens.forEach(o=>eq.membros.forEach(nome=>{
     let l=d.linhas.find(x=>x.eq===eq.id && x.ok===o.k && x.nome===nome);
     if(!l){ const f=funcs().find(x=>x.nome===nome)||{}; l={id:uid(), eq:eq.id, ok:o.k, nome, mat:f.mat||"", obs:"", adj:false, custom:false}; d.linhas.push(l); }
-    l.ordem=o.ordem;
+    l.ordem=o.ordem; l.qtd=eq.qtd||1;
     if(!l.custom){ l.in=o.in; l.out=o.out; l.alm=o.alm; l.adj=!!o.adj; }
   }));
 }
@@ -1186,6 +1276,7 @@ function issues3(d=day()){
   const out=[];
   if(!d.equipes.length) out.push("Crie pelo menos uma equipe.");
   d.equipes.forEach(eq=>{ const nm=eqNome(eq);
+    if(!eq.rec) out.push(`${nm}: escolha o recurso.`);
     if(!eq.membros.length) out.push(`${nm}: coloque pelo menos uma pessoa.`);
     if(!eq.ordens.length) out.push(`${nm}: adicione pelo menos uma ordem.`);
     eq.ordens.forEach((o,i)=>{ const e=ordErr(o); if(e) out.push(`${nm}, ordem ${o.ordem||i+1}: ${e.charAt(0).toLowerCase()+e.slice(1)}`);
@@ -1258,47 +1349,75 @@ function html2(){
 }
 
 function html3(){
-  const d=day(), fs=funcs(), used=usedFull();
-  const naEq = nome => d.equipes.filter(e=>e.membros.includes(nome)).map(eqNome);
-  const disp=fs.filter(f=>!used.has(f.nome));
-  const setOpts=sel=>`<option value="">Escolha…</option>`+SETORES_LINS.map(([s,r])=>`<option value="${esc(s)}" ${s===sel?"selected":""}>${esc(s+"-"+r)}</option>`).join("")
-    + (sel && !SETORES_LINS.some(x=>x[0]===sel) ? `<option value="${esc(sel)}" selected>${esc(sel)} (lista antiga: escolha um setor novo)</option>` : "");
-  const solOpts=sel=>`<option value="">Escolha…</option>`+BASE.solicitantes.map(s=>`<option ${s===sel?"selected":""}>${esc(s)}</option>`).join("");
-  const dispHTML = !fs.length ? `<div class="empty">Nenhum funcionário cadastrado para esta empresa. Fale com a usina.</div>`
+  const d=day();
+  if(!BES) return `<section class="card"><div class="empty">${BES_ERR||"Carregando a base de ordens…"}</div></section>`;
+  const op=(lista, sel, vazio="Escolha…")=>`<option value="">${vazio}</option>`+lista.map(v=>`<option value="${esc(v)}" ${v===sel?"selected":""}>${esc(v)}</option>`).join("")+(sel && !lista.includes(sel)?`<option value="${esc(sel)}" selected>${esc(sel)}</option>`:"");
+  const nv=S.esNovo ||= {mod:"", rec:""};
+  const recs=recursosDe(nv.mod), fs=funcs(), used=usedFull(), disp=fs.filter(f=>!used.has(f.nome));
+  const naEq = nome => d.equipes.filter(e=>e.membros.includes(nome)).map(e=>eqNome(e)+(e.rec?" ("+e.rec+")":""));
+  const pessoasHTML = !fs.length ? `<div class="empty">Nenhum funcionário cadastrado para esta empresa. Cadastre na aba Cadastro ou fale com a usina.</div>`
     : !disp.length ? `<div class="empty">Todo mundo já está numa equipe com o dia completo.</div>`
     : `<div class="people" id="people">${disp.map(f=>{ const em=naEq(f.nome); return `<label class="person"><input type="checkbox" value="${esc(f.nome)}"><span><span class="nm">${esc(f.nome)}</span>${f.mat||em.length?`<br><span class="mt">${[f.mat, em.length?"já na "+em.join(", "):""].filter(Boolean).map(esc).join(" · ")}</span>`:""}</span></label>`; }).join("")}</div>
-      <div class="row"><button class="btn small ghost" id="bTodosDisp">Marcar todos</button><button class="btn small primary" id="bNovaEq">Criar equipe com os marcados</button>${d.equipes.map(e=>`<button class="btn small" data-colocar="${e.id}">Colocar na ${eqNome(e)}</button>`).join("")}</div>`;
-  const eqHTML = d.equipes.map(eq=>{ const ls=linhasEq(d,eq);
+      <div class="row"><button class="btn small ghost" id="bTodosDisp">Marcar todos</button><button class="btn small primary" id="bNovaEq">Criar equipe com os marcados</button>${d.equipes.map(e=>`<button class="btn small" data-colocar="${e.id}">Colocar na ${eqNome(e)}${e.rec?" · "+esc(e.rec):""}</button>`).join("")}</div>`;
+  const qp = nv.rec ? BES.qPadrao(nv.mod,nv.rec) : "";
+  const novoHTML = `<section class="card"><h2>Adicionar recurso</h2>
+    <p class="hint">Escolha a modalidade e o recurso (a equipe) que trabalhou hoje. O número entre colchetes da base (ex.: MEC-001[2]) é a quantidade de pessoas prevista.</p>
+    <div class="grid3">
+      <label class="f">Modalidade<select id="esMod">${op(BES.mods, nv.mod)}</select></label>
+      <label class="f">Nome do recurso<select id="esRec" ${nv.mod?"":"disabled"}>${op(recs, nv.rec, nv.mod?"Escolha…":"Escolha a modalidade primeiro")}</select></label>
+      <label class="f">Pessoas no recurso<input value="${qp}" readonly tabindex="-1" placeholder="—" title="Previsto na base"></label>
+    </div></section>
+    <section class="card"><h2>Pessoas disponíveis <span class="mono">${disp.length}</span></h2>
+    <p class="hint">Marque quem trabalhou junto e crie a equipe. Quem já está com o dia completo sai desta lista.</p>
+    ${pessoasHTML}</section>`;
+  const eqHTML = d.equipes.map(eq=>{ const ls=linhasEq(d,eq), sv=servEq(eq);
     return `<div class="eqcard" data-eqc="${eq.id}">
-      <div class="eqhead"><h3>${eqNome(eq)}</h3><span class="row"><span class="chip info">${eq.membros.length} ${eq.membros.length===1?"pessoa":"pessoas"} · ${durTxt(hhDe(ls))}</span>
-        <button class="btn small ghost danger" data-rmeq="${eq.id}">${confRm==="eq:"+eq.id?"Confirmar remoção":"Remover equipe"}</button></span></div>
+      <div class="eqhead"><h3>${eqNome(eq)} · ${esc(eq.rec||"sem recurso")}</h3><span class="row"><span class="chip info">${eq.membros.length} ${eq.membros.length===1?"pessoa":"pessoas"} · ${durTxt(hhDe(ls))}</span>
+        <button class="btn small ghost danger" data-rmeq="${eq.id}">${confRm==="eq:"+eq.id?"Confirmar remoção":"Remover recurso"}</button></span></div>
+      <div class="grid"><span class="hint" style="align-self:end">Modalidade: <b>${esc(eq.mod||"—")}</b>${eq.rec?` · previsto na base: ${BES.qPadrao(eq.mod,eq.rec)}`:""}</span>
+        <label class="f">Pessoas no recurso hoje<input value="${eq.membros.length}" readonly tabindex="-1"></label></div>
       <div class="mchips">${eq.membros.map(n=>`<span class="mchip">${esc(n)}<button type="button" data-rmm="${eq.id}" data-nome="${esc(n)}" aria-label="Tirar ${esc(n)} da equipe">×</button></span>`).join("") || `<span class="hint">Marque pessoas acima e toque em “Colocar na ${eqNome(eq)}”.</span>`}</div>
-      ${eq.ordens.map((o,i)=>{ const lo=ls.filter(l=>l.ok===o.k).sort((a,b)=>a.nome.localeCompare(b.nome,"pt")), alerta=lo.some(l=>l.custom||lineFlags(l,d.linhas).some(f=>f[0]!=="info"));
+      ${eq.ordens.map((o,i)=>{ const lo=ls.filter(l=>l.ok===o.k), alerta=lo.some(l=>l.custom||lineFlags(l,d.linhas).some(f=>f[0]!=="info"));
+        const SV=servicos(), areas = BES.areas;
+        const subs = uniq(SV.filter(x=>x.area===o.setor).map(x=>x.sub));
+        const servs = SV.filter(x=>x.area===o.setor && x.sub===o.solicitante);
+        const base = !o.fora && o.sk ? servs.find(x=>x.sk===o.sk) : null;
+        const servOpts = `<option value="">${o.solicitante?"Escolha o serviço…":"Escolha a sub-área primeiro"}</option>`+servs.map(x=>`<option value="${esc(x.sk)}" ${x.sk===o.sk?"selected":""}>${esc(x.desc+(x.local?" — "+x.local:""))}</option>`).join("");
+        const ordSel = base && base.ordens.length;
         return `<div class="ordr" data-ok="${o.k}">
         <div class="oh"><b style="font-family:var(--f-display)">Ordem ${i+1}</b><button class="btn small ghost danger" data-rmord="${eq.id}" data-k="${o.k}">${confRm==="o:"+o.k?"Confirmar":"Remover ordem"}</button></div>
+        ${o.fora ? "" : `<div class="esbusca"><label class="f">Pesquisar serviço <span class="hint">(descrição, nº da ordem ou local)</span><input type="search" data-esq="${o.k}" data-eq="${eq.id}" placeholder="Ex.: bomba flegmassa, 40547453, ME7112" autocomplete="off" enterkeyhint="search"></label><div class="esres" id="esres-${o.k}"></div></div>`}
+        <div>
+          <label class="f">Área<select data-es="area" data-eq="${eq.id}" data-k="${o.k}">${op(areas, o.setor)}</select></label>
+          <label class="f">Sub-área<select data-es="sub" data-eq="${eq.id}" data-k="${o.k}" ${o.setor?"":"disabled"}>${op(subs, o.solicitante, o.setor?"Escolha…":"Escolha a área primeiro")}</select></label>
+        </div>
+        ${o.fora ? "" : `<label class="f">Serviço da base<select data-es="serv" data-eq="${eq.id}" data-k="${o.k}" ${o.solicitante?"":"disabled"}>${servOpts}</select></label>`}
+        <label class="alm"><input type="checkbox" data-es="fora" data-eq="${eq.id}" data-k="${o.k}" ${o.fora&&!o.sem?"checked":""}> Ordem fora da base (digitar ordem e descrição)</label>
+        <label class="alm"><input type="checkbox" data-es="sem" data-eq="${eq.id}" data-k="${o.k}" ${o.sem?"checked":""}> Serviço sem ordem (só descrever o serviço)</label>
+        ${base ? `<div class="hint">Local de instalação: <b class="mono">${esc(base.local||"—")}</b>${base.dloc?` (${esc(base.dloc)})`:""}${base.recs.length?` · Recursos previstos: ${base.recs.map(esc).join(", ")}`:""}</div>` : ""}
         <div class="grid">
-          <label class="f">Nº da ordem<input data-eo="ordem" data-eq="${eq.id}" data-k="${o.k}" value="${esc(o.ordem)}" inputmode="numeric" maxlength="8" placeholder="40500000" class="mono"></label>
-          <label class="f">Setor<select data-eo="setor" data-eq="${eq.id}" data-k="${o.k}">${setOpts(o.setor)}</select></label>
+          ${o.sem ? `<label class="f">Ordem<input value="Sem ordem" readonly tabindex="-1"></label>` : ordSel ? `<label class="f">Ordem<select data-es="ord" data-eq="${eq.id}" data-k="${o.k}" class="mono">${base.ordens.length>1?`<option value="">Escolha a ordem…</option>`:""}${base.ordens.map(n=>`<option ${n===o.ordem?"selected":""}>${n}</option>`).join("")}</select></label>`
+            : `<label class="f">Nº da ordem<input data-eo="ordem" data-eq="${eq.id}" data-k="${o.k}" value="${esc(o.ordem)}" inputmode="numeric" maxlength="8" placeholder="${!o.fora && !base ? "Escolha o serviço primeiro" : "40500000"}" class="mono" ${!o.fora && !base ? "disabled" : ""}></label>`}
           <label class="f">Status<select data-eo="status" data-eq="${eq.id}" data-k="${o.k}"><option ${o.status==="Em andamento"?"selected":""}>Em andamento</option><option ${o.status==="Concluída"?"selected":""}>Concluída</option></select></label>
         </div>
+        ${base && !base.ordens.length ? `<span class="hint">Este serviço ainda está sem nº de ordem na base: digite a ordem.</span>` : ""}
+        <label class="f">Descrição do serviço<input data-eo="desc" data-eq="${eq.id}" data-k="${o.k}" value="${esc(o.desc)}" placeholder="${o.fora?(o.sem?"Descreva o serviço feito (obrigatório)":"Descreva o serviço"):"Vem da base ao escolher o serviço"}" ${base?"readonly":""}></label>
         <div class="grid">
           <label class="f">Início da espera da LT<input type="time" step="60" data-elt="ltIni" data-eq="${eq.id}" data-k="${o.k}" value="${o.ltIni!=null?hm(o.ltIni):""}"></label>
           <label class="f">Fim da espera da LT<input type="time" step="60" data-elt="ltFim" data-eq="${eq.id}" data-k="${o.k}" value="${o.ltFim!=null?hm(o.ltFim):""}"></label>
         </div>
         <span class="hint">${temLT(o) ? "Tempo de espera da LT: <b>"+durTxt(o.ltFim-o.ltIni)+"</b>" : "Só preencha se a equipe esperou a liberação de trabalho (LT)."}</span>
-        <label class="f">Descrição do serviço<input data-eo="desc" data-eq="${eq.id}" data-k="${o.k}" value="${esc(o.desc)}" placeholder="Ex.: Confeccionar chuveiro para os prés 06 e 07"></label>
         <div class="times">
-          <label class="f">Entrada da equipe<input type="time" step="60" data-et="in" data-eq="${eq.id}" data-k="${o.k}" value="${hm(o.in)}"></label>
-          <label class="f">Saída da equipe<input type="time" step="60" data-et="out" data-eq="${eq.id}" data-k="${o.k}" value="${hm(o.out)}"></label>
+          <label class="f">Entrada<input type="time" step="60" data-et="in" data-eq="${eq.id}" data-k="${o.k}" value="${hm(o.in)}"></label>
+          <label class="f">Saída<input type="time" step="60" data-et="out" data-eq="${eq.id}" data-k="${o.k}" value="${hm(o.out)}"></label>
           <label class="alm"><input type="checkbox" data-et="alm" data-eq="${eq.id}" data-k="${o.k}" ${o.alm?"checked":""}> Almoço ${hm(J.almIni)}–${hm(J.almFim)}</label>
         </div>
-        ${lo.length?`<details class="ind" ${alerta?"open":""}><summary>Horário de cada pessoa (${lo.length})${alerta?" · tem ajuste ou aviso":""}</summary><div class="lrows">${lo.map(l=>lineHTML(l,d.linhas)).join("")}</div></details>`:""}
+        ${lo.length?`<details class="ind" ${alerta?"open":""}><summary>Horário de cada pessoa (${lo.length})${alerta?" · tem aviso":""}</summary><div class="lrows">${lo.map(l=>lineHTML(l,d.linhas)).join("")}</div></details>`:""}
       </div>`; }).join("")}
-      <button class="btn small" data-addord="${eq.id}">+ Adicionar ordem nesta equipe</button>
+      <button class="btn small" data-addord="${eq.id}">+ Adicionar ordem neste recurso</button>
     </div>`; }).join("");
-  return `<section class="card"><h2>Pessoas disponíveis <span class="mono">${disp.length}</span></h2>
-      <p class="hint">Marque quem trabalhou junto e crie a equipe. Quem já está com o dia completo sai desta lista.</p>${dispHTML}</section>
-    ${eqHTML || `<div class="empty">Nenhuma equipe ainda. Marque as pessoas acima e toque em “Criar equipe com os marcados”.</div>`}
+  return `${novoHTML}
+    ${eqHTML || `<div class="empty">Nenhuma equipe ainda. Escolha o recurso e marque as pessoas acima.</div>`}
     <section class="card">${limparHTML(3,"Apagar todas as equipes e ordens? O que foi preenchido na tela 4 (avanço, ocorrências, equipamentos e fotos) também será apagado.")}</section>
     ${errosHTML(3)}`;
 }
@@ -1324,7 +1443,7 @@ function html4(){
     const ordOpts=sel=>`<option value="">Geral (dia todo)</option>`+eq.ordens.filter(o=>o.ordem).map(o=>`<option ${o.ordem===sel?"selected":""}>${esc(o.ordem)}</option>`).join("");
     return `<div class="eqcard">
     <div class="eqhead"><h3>${eqNome(eq)}</h3>${pend?`<span class="chip warn">${pend} pendente${pend>1?"s":""}</span>`:`<span class="chip ok">Completo</span>`}</div>
-    <p class="hint">${eq.membros.map(esc).join(", ")}</p>
+    <p class="hint"><b>${esc(eq.rec||"")}</b> · ${eq.membros.map(esc).join(", ")}</p>
     <div class="rsub" style="border-top:0;padding-top:0"><h3>Avanço das ordens</h3>
       ${eq.ordens.filter(o=>o.ordem).map(o=>{ const conc=o.status==="Concluída", av=conc?100:(r.ord[o.ordem]||{}).av, ant=avAnterior(o.ordem);
         return `<div class="ordr"><div class="oh"><b>${esc(o.ordem)}</b><span class="chip ${conc?"ok":"info"}">${esc(o.status)}</span></div>
@@ -1379,7 +1498,7 @@ function html5(){
       <p class="hint">${periodosT2(d).map(([k,n])=>`${n}: ${esc(r.clima[k]||"—")}, ${esc(r.cond[k]||"—")}`).join(" · ")}</p></section>
     ${d.equipes.map(eq=>{ const ls=linhasEq(d,eq), rr=eq.rdo;
       return `<div class="eqcard"><div class="eqhead"><h3>${eqNome(eq)}</h3><span class="chip info">${eq.membros.length} ${eq.membros.length===1?"pessoa":"pessoas"} · ${durTxt(hhDe(ls))}</span></div>
-      <p class="hint">${eq.membros.map(esc).join(", ")}</p>
+      <p class="hint"><b>${esc(eq.rec||"")}</b> · ${eq.membros.map(esc).join(", ")}</p>
       ${eq.ordens.map(o=>{ const av=o.status==="Concluída"?100:(rr.ord[o.ordem]||{}).av; return `<div class="pvord"><b class="mono">${esc(o.ordem||"—")}</b> <span class="chip ${o.status==="Concluída"?"ok":"info"}">${esc(o.status)}</span> <span class="mono">${hm(o.in)}–${hm(o.out)}</span><br><span class="hint">${esc(setorTxt(o.setor,o.solicitante))}${o.desc?" · "+esc(o.desc):""}</span>${temLT(o)?`<br><span class="hint">Espera da LT: ${ltTxt(o)}</span>`:""}${av!=null?`<div class="pvbar"><span style="width:${av}%"></span></div><span class="hint">Avanço ${av}%</span>`:""}</div>`; }).join("")}
       <p class="hint">${rr.ocorr.length?rr.ocorr.length+" ocorrência(s)":(rr.semOcorr?"Sem ocorrências":"Ocorrências não informadas")} · ${rr.equip.length?rr.equip.map(e=>e.qtd+"× "+esc(e.nome)+(e.ini!=null&&e.fim!=null?` (${hm(e.ini)}–${hm(e.fim)})`:"")).join(", "):"sem equipamentos"} · ${(d.anexos||[]).filter(a=>a.eq===eq.id).length} foto(s)</p>
       <div class="row"><button class="btn small" data-ver-rdo="${eq.id}">Ver RDO da ${eqNome(eq)} em PDF</button></div></div>`; }).join("")}
@@ -1394,7 +1513,7 @@ function updateBar(){
   const d=day(), lin=d.linhas;
   $("bPrev").textContent = passo===2 ? "Trocar empresa" : "Voltar";
   $("bNext").hidden = passo===5; $("bMail").hidden = passo!==5;
-  $("sum").innerHTML = lin.length ? `<b>${durTxt(hhDe(lin))}</b> HH<br>${new Set(lin.map(pkey)).size} pessoas · ${d.equipes.length} equipe${d.equipes.length===1?"":"s"}` : `<span>Tela ${passo} de 5</span>`;
+  $("sum").innerHTML = lin.length ? `<b>${durTxt(hhDe(lin))}</b> HH<br>${pessoasDe(lin)} pessoas · ${d.equipes.length} equipe${d.equipes.length===1?"":"s"}` : `<span>Tela ${passo} de 5</span>`;
   if(!qRunning) $("bMail").textContent = d.envios.length ? "Reenviar" : "Enviar";
 }
 function renderSum(){ if(tab==="apont" && S.empresa && !$("vApont").hidden){ if(passo===5) renderApont(); else updateBar(); } }
@@ -1418,7 +1537,7 @@ function limparTela(p){
 function repeat(){
   const p=lastDay(); if(!p) return; const src=migrar(S.dias[S.empresa+"|"+p]), d=day();
   if(d.equipes.length){ toast("Este dia já tem equipes. Use “Limpar tela” na tela 3 antes de repetir."); return; }
-  src.equipes.forEach(se=>{ const eq=novaEquipe(d); eq.membros=[...se.membros]; eq.ordens=se.ordens.map(o=>({...o, k:uid()}));
+  src.equipes.forEach(se=>{ const eq=novaEquipe(d); eq.membros=[...se.membros]; eq.mod=se.mod||""; eq.rec=se.rec||""; eq.qtd=se.qtd||1; eq.ordens=se.ordens.map(o=>({...o, k:uid()}));
     eq.rdo.equip=(se.rdo.equip||[]).map(e=>({...e, id:uid(), ini:null, fim:null})); });
   d.rdo.noite=!!(src.rdo&&src.rdo.noite);
   syncTudo(d); save(); passo=3; renderApont(); window.scrollTo({top:0}); toast("Equipes e ordens copiadas de "+p.split("-").reverse().join("/")+". Confira quem faltou ou mudou.");
@@ -1426,7 +1545,9 @@ function repeat(){
 function lastDay(){ const ks = Object.keys(S.dias).filter(k=>k.startsWith(S.empresa+"|") && (S.dias[k].linhas.length || (S.dias[k].equipes||[]).length)).map(k=>k.split("|")[1]).filter(x=>x<curDate).sort(); return ks.pop()||null; }
 function usedFull(){ const s=new Set(), by={}; day().linhas.forEach(l=>{ (by[pkey(l)] ||= []).push(l); });
   Object.entries(by).forEach(([k,ls])=>{ const mn=Math.min(...ls.map(l=>l.in)), mx=Math.max(...ls.map(l=>l.out)); if(mn<=J.entrada+J.tol && mx>=J.saida-J.tol) s.add(k); }); return s; }
-function ordErr(o){ return !/^\d{8}$/.test(o.ordem||"") ? "A ordem precisa ter 8 dígitos." : !o.setor ? "Escolha o setor da ordem." : (o.desc||"").trim().length<5 ? "Descreva o serviço da ordem." : ""; }
+function ordErr(o){ if(o.sem) return !o.setor ? "Escolha a área do serviço." : !o.solicitante ? "Escolha a sub-área do serviço." : (o.desc||"").trim().length<5 ? "Descreva o serviço feito." : "";
+  return !o.fora && !o.sk ? "Escolha a área, a sub-área e o serviço (ou marque “ordem fora da base”)." : !o.ordem ? "Escolha ou digite o nº da ordem." : !/^\d{8}$/.test(o.ordem||"") ? "A ordem precisa ter 8 dígitos." : !o.setor ? "Escolha a área da ordem." : !o.solicitante ? "Escolha a sub-área da ordem." : (o.desc||"").trim().length<5 ? "Descreva o serviço da ordem." : ""; }
+function remarcar(ns){ ns.forEach(n=>{ const c=document.querySelector(`#people input[value="${CSS.escape(n)}"]`); if(c) c.checked=true; }); }
 function marcados(){ return [...document.querySelectorAll("#people input:checked")].map(x=>x.value); }
 function colocar(eq, nomes){
   if(!nomes.length){ toast("Marque as pessoas na lista de disponíveis."); return false; }
@@ -1471,8 +1592,8 @@ document.addEventListener("click", ev=>{
     case "bNext": proximo(); break;
     case "bRepeat": repeat(); break;
     case "bTodosDisp": document.querySelectorAll("#people input").forEach(i=>i.checked=true); document.querySelectorAll("#people .person").forEach(p=>p.classList.add("on")); break;
-    case "bNovaEq": { const nomes=marcados(); if(!nomes.length){ toast("Marque as pessoas na lista de disponíveis."); return; }
-      const eq=novaEquipe(d); colocar(eq, nomes); syncTudo(d); save(); renderApont(); const c=document.querySelector(`[data-eqc="${eq.id}"]`); c && c.scrollIntoView({behavior:"smooth",block:"start"}); toast(eqNome(eq)+" criada. Preencha a ordem."); break; }
+    case "bNovaEq": { const nomes=marcados(), nv=S.esNovo||{}; if(!nv.rec){ toast("Escolha a modalidade e o recurso."); return; } if(!nomes.length){ toast("Marque as pessoas na lista de disponíveis."); return; }
+      const eq=novaEquipe(d); eq.mod=nv.mod; eq.rec=nv.rec; colocar(eq, nomes); S.esNovo={mod:nv.mod, rec:""}; syncTudo(d); save(); renderApont(); const c=document.querySelector(`[data-eqc="${eq.id}"]`); c && c.scrollIntoView({behavior:"smooth",block:"start"}); toast(eqNome(eq)+" criada. Preencha a ordem."); break; }
     case "bGen": generate(); break;
     case "bMail": sendMail(); break;
     case "bMailApp": sendViaApp(); break;
@@ -1480,6 +1601,16 @@ document.addEventListener("click", ev=>{
 });
 document.addEventListener("change", ev=>{
   const t=ev.target; if(!t.closest || !t.closest("#vApont")) return; const d=day(), ds=t.dataset;
+  if(t.id==="esMod"){ const marc=marcados(); S.esNovo={mod:t.value, rec:""}; save(); renderApont(); remarcar(marc); return; }
+  if(t.id==="esRec"){ const marc=marcados(); S.esNovo.rec=t.value; save(); renderApont(); remarcar(marc); return; }
+  if(ds.es){ const eq=findEq(ds.eq), o=eq.ordens.find(x=>x.k===ds.k);
+    if(ds.es==="fora"){ const eraSem=o.sem; o.fora=t.checked; o.sem=false; o.sk=""; if(!o.fora || eraSem){ o.ordem=""; } if(!o.fora){ o.desc=""; o.local=""; } }
+    if(ds.es==="sem"){ o.sem=t.checked; o.fora=t.checked; o.sk=""; o.local=""; o.ordem = o.sem ? semOrdemId(d, o) : ""; if(!o.sem) o.desc=""; }
+    if(ds.es==="area"){ o.setor=t.value; o.solicitante=""; o.sk=""; if(!o.fora){ o.ordem=""; o.desc=""; o.local=""; } }
+    if(ds.es==="sub"){ o.solicitante=t.value; o.sk=""; if(!o.fora){ o.ordem=""; o.desc=""; o.local=""; } }
+    if(ds.es==="serv"){ const x=servicos().find(y=>y.sk===t.value); o.sk=x?x.sk:""; o.desc=x?x.desc:""; o.local=x?x.local:""; o.ordem = x && x.ordens.length===1 ? x.ordens[0] : (x && x.ordens.includes(o.ordem) ? o.ordem : (x && !x.ordens.length ? o.ordem : "")); }
+    if(ds.es==="ord"){ o.ordem=t.value; }
+    syncTudo(d); save(); renderApont(); return; }
   if(t.closest("#people")){ t.closest(".person").classList.toggle("on", t.checked); return; }
   if(t.id==="fData"){ const v=t.value; if(!v) return;
     if(v===curDate){ trocaData=null; renderApont(); return; }
@@ -1514,6 +1645,7 @@ document.addEventListener("input", ev=>{
   if(t.id==="fParada"){ d.rdo.parada=t.value; save(); return; }
   if(t.id==="fMotivo"){ d.motivo=t.value; save(); return; }
   if(ds.eo==="ordem"){ const v=t.value.replace(/\D/g,""); if(v!==t.value) t.value=v; return; }
+  if(ds.esq){ mostrarBusca(t); return; }
   if(ds.feito){ (findEq(ds.feito).rdo.ord[ds.o] ||= {}).feito=t.value; save(); return; }
   if(ds.av){ (findEq(ds.av).rdo.ord[ds.o] ||= {}).av=+t.value; const b=t.closest(".av"); b.classList.remove("unset"); b.querySelector(".pct").textContent=t.value+"%"; save(); return; }
   if(ds.ocf && t.tagName!=="SELECT"){ const x=findEq(ds.eq).rdo.ocorr.find(o=>o.id===ds.id); if(x){ x[ds.ocf]=t.value; save(); } return; }
@@ -1533,6 +1665,7 @@ setTimeout(()=>processQueue(false), 1500);
 // funcionar sem internet: guarda a página no aparelho (só no site publicado)
 if("serviceWorker" in navigator && (location.protocol==="https:" && !/claude/.test(location.hostname) || location.hostname==="localhost")){ try{ navigator.serviceWorker.register("sw.js").catch(()=>{}); }catch(e){} }
 
+carregarBase();
 try{ const L=window.RDO_ASSETS && window.RDO_ASSETS.logo; if(L&&L.b64){ $("linsLogo").src="data:image/jpeg;base64,"+L.b64; $("logoPlate").hidden=false; } }catch(e){}
 </script>
 </body></html>
