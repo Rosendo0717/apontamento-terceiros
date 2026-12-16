@@ -740,15 +740,15 @@ function buildDay(){
   const rows = lin.map(l=>{ const o=findOrd(l.ordem)||{}; const ov=almOverlap(l);
     const ai = ov? Math.max(l.in,J.almIni):null, af = ov? Math.min(l.out,J.almFim):null;
     return [S.empresa, {s:2,v:serial(curDate)}, eqN(l)?"Equipe "+eqN(l):"", eqDe(l).mod||"", eqDe(l).rec||"", matOf(l), l.nome, tv(l.in), ai!=null?tv(ai):"", af!=null?tv(af):"", tv(l.out%1440), {s:4,v:(total(l)/1440).toFixed(10)}, Number(l.ordem)||l.ordem, o.setor||"", o.solicitante||"", o.local||"", o.desc||"", d.status[l.ordem]||o.status||"", oDe(l).fora?"SIM":"",
-      temLT(o)?tv(o.ltIni):"", temLT(o)?tv(o.ltFim):"", temLT(o)?{s:4,v:((o.ltFim-o.ltIni)/1440).toFixed(10)}:"", l.obs||"", S.enc.trim()]; });
+      temLT(o)?tv(o.ltIni):"", temLT(o)?tv(o.ltFim):"", temLT(o)?{s:4,v:((o.ltFim-o.ltIni)/1440).toFixed(10)}:"", l.obs||"", encEq(eqDe(l))]; });
   const blob = buildXlsx(rows, head, [16,11,11,18,12,12,32,9,13,13,9,9,11,22,26,30,48,16,11,12,12,12,30,20]);
   const envioN = d.envios.length+1, br=curDate.split("-").reverse().join("/");
   const fname = `APONT_ES_${empSlug(S.empresa)}_${curDate}${envioN>1?"_REENVIO"+envioN:""}.xlsx`;
   const hh=hhDe(lin), n=pessoasDe(lin), nOrd=new Set(lin.map(l=>l.ordem)).size;
   const subject = `APONTAMENTO ENTRESSAFRA | ${S.empresa} | ${br}`;
   const body = [`Segue em anexo o apontamento de ${S.empresa} do dia ${br} (${WD[new Date(curDate+"T12:00:00").getDay()]}).`, "",
-    `Encarregado: ${S.enc.trim()}`, `Pessoas: ${n} | Ordens: ${nOrd} | Equipes: ${d.equipes.length}`, "",
-    ...d.equipes.map(eq=>`${eqNome(eq)} · ${eq.rec} (${eq.mod}): ${eq.membros.length} pessoa(s) · ordem(ns) ${eq.ordens.map(o=>o.ordem).join(", ")}`), "",
+    `Encarregado(s): ${encDia(d)}`, `Pessoas: ${n} | Ordens: ${nOrd} | Equipes: ${d.equipes.length}`, "",
+    ...d.equipes.map(eq=>`${eqNome(eq)} · ${eq.rec} (${eq.mod}) · encarregado ${encEq(eq)||"—"}: ${eq.membros.length} pessoa(s) · ordem(ns) ${eq.ordens.map(o=>o.ordem).join(", ")}`), "",
     `RDO em PDF anexo: um arquivo por equipe (${d.equipes.length}).`,
     ...(envioN>1?["", `REENVIO ${envioN} (substitui o envio anterior)`, `Motivo: ${(d.motivo||"").trim()}`]:[]),
     "", "Enviado pelo formulário de Apontamento Terceiros Entressafra."].join("\r\n");
@@ -800,7 +800,7 @@ function payloadLinhas(d){
   return [...d.linhas].sort((a,b)=>a.nome.localeCompare(b.nome,"pt")||a.in-b.in).map(l=>{ const o=findOrd(l.ordem)||{}, ov=almOverlap(l);
     const eq=d.equipes.find(e=>e.id===l.eq);
     const oe=eq?(eq.ordens.find(x=>x.k===l.ok)||{}):{};
-    return {equipe:eq?eqNome(eq):"", mat:matOf(l), nome:l.nome, modalidade:eq?eq.mod||"":"", recurso:eq?eq.rec||"":"", local:o.local||"", fora:oe.fora?"SIM":"", ordem:l.ordem, entrada:hm(l.in), saidaAlm:ov?hm(Math.max(l.in,J.almIni)):"", voltaAlm:ov?hm(Math.min(l.out,J.almFim)):"",
+    return {equipe:eq?eqNome(eq):"", encarregado:encEq(eq), mat:matOf(l), nome:l.nome, modalidade:eq?eq.mod||"":"", recurso:eq?eq.rec||"":"", local:o.local||"", fora:oe.fora?"SIM":"", ordem:l.ordem, entrada:hm(l.in), saidaAlm:ov?hm(Math.max(l.in,J.almIni)):"", voltaAlm:ov?hm(Math.min(l.out,J.almFim)):"",
       saida:hm(l.out), total:hm(total(l)), setor:o.setor||"", solicitante:o.solicitante||respSetor(o.setor)||"", desc:o.desc||"", status:d.status[l.ordem]||o.status||"", obs:l.obs||"",
       ltIni:temLT(o)?hm(o.ltIni):"", ltFim:temLT(o)?hm(o.ltFim):"", ltTempo:temLT(o)?hm(o.ltFim-o.ltIni):""}; });
 }
@@ -873,7 +873,7 @@ async function sendMail(){
   btn.disabled=false;
   const payload = {chave:ENVIO_CHAVE, id, empresa:S.empresa, data:curDate.split("-").reverse().join("/"), assunto:subject,
     corpo: body,
-    nomeArquivo:fname, arquivo:await b64(blob), anexos, envio:envioN, motivo:envioN>1?motivo:"", encarregado:S.enc.trim(),
+    nomeArquivo:fname, arquivo:await b64(blob), anexos, envio:envioN, motivo:envioN>1?motivo:"", encarregado:encDia(d),
     pessoas:pessoasDe(d.linhas), periodo:"entressafra", linhas:payloadLinhas(d)};
   d.envios.push({id, em:new Date().toISOString(), motivo:envioN>1?motivo:"", status:"pendente"}); d.motivo=""; d.rascEnviado=JSON.stringify(snapDia(d)); clearTimeout(rascTimer);
   const meta={id, empresa:S.empresa, dataISO:curDate};
@@ -1045,7 +1045,9 @@ async function fotoJpeg(blob){
 }
 const rdoNome = (envioN, n) => `RDO_ES_${empSlug(S.empresa)}_${curDate}${n?"_EQUIPE"+n:""}${envioN>1?"_REENVIO"+envioN:""}.pdf`;
 // o RDO de cada equipe: as condições do dia + só as pessoas, ordens, ocorrências, equipamentos e fotos da equipe
-const vdEquipe = (d,eq) => ({linhas:d.linhas.filter(l=>l.eq===eq.id), ordens:d.ordens, status:d.status, envios:d.envios, motivo:d.motivo,
+const encEq = eq => String((eq && eq.enc) || "").trim();
+const encDia = d => [...new Set((d.equipes||[]).map(encEq).filter(Boolean))].join(", ");
+const vdEquipe = (d,eq) => ({encarregado:encEq(eq),linhas:d.linhas.filter(l=>l.eq===eq.id), ordens:d.ordens, status:d.status, envios:d.envios, motivo:d.motivo,
   anexos:(d.anexos||[]).filter(a=>a.eq===eq.id), equipeNome:eqNome(eq)+(eq.rec?" · "+eq.rec:""), equipeN:eq.n, membros:eq.membros,
   rdo:{clima:d.rdo.clima, cond:d.rdo.cond, parada:d.rdo.parada, ord:eq.rdo.ord, ocorr:eq.rdo.ocorr, equip:eq.rdo.equip, semOcorr:eq.rdo.semOcorr}});
 
@@ -1080,7 +1082,7 @@ async function buildRdo(d=day(), envioN=d.envios.length+1){
   /* página 1: identificação */
   cab(true);
   const hh=hhDe(lin), nP=pessoasDe(lin), ords=ordensDia(d);
-  const cel=[["Empresa",S.empresa+(d.equipeNome?" · "+d.equipeNome:"")],["Data",`${br} (${wd})`],["Encarregado",S.enc.trim()||"—"],["Efetivo",`${nP} ${nP>1?"pessoas":"pessoa"}`],["Horas-homem",durTxt(hh)],["Ordens",`${ords.length} ${ords.length>1?"ordens":"ordem"}`]];
+  const cel=[["Empresa",S.empresa+(d.equipeNome?" · "+d.equipeNome:"")],["Data",`${br} (${wd})`],["Encarregado",(d.encarregado!=null?d.encarregado:encDia(d))||"—"],["Efetivo",`${nP} ${nP>1?"pessoas":"pessoa"}`],["Horas-homem",durTxt(hh)],["Ordens",`${ords.length} ${ords.length>1?"ordens":"ordem"}`]];
   const cw3=CW/3; P.box(M, y, CW, 64, COR.ln, .7); P.line(M, y+32, M+CW, y+32, COR.ln); P.line(M+cw3, y, M+cw3, y+64, COR.ln); P.line(M+2*cw3, y, M+2*cw3, y+64, COR.ln);
   cel.forEach(([l,v],i)=>{ const x=M+(i%3)*cw3+8, yy=y+(i>2?32:0); P.text(x, yy+11, l.toUpperCase(), {sz:6.8, c:COR.mut}); P.text(x, yy+25, P.fit(v,"b",10.5,cw3-16), {f:"b", sz:10.5}); });
   y+=72;
@@ -1267,7 +1269,6 @@ function periodosT2(d=day()){ const noite = d.rdo.noite || d.linhas.some(temNoit
 function issues2(d=day()){
   const out=[], diff=Math.round((new Date(curDate+"T12:00:00") - new Date(todayISO()+"T12:00:00"))/864e5), r=d.rdo;
   if(diff>0) out.push("A data está no futuro. Confira o dia trabalhado.");
-  if(!(S.enc||"").trim()) out.push("Preencha o nome do encarregado.");
   const falta=periodosT2(d).filter(([k])=>!r.clima[k]||!r.cond[k]).map(p=>p[1].toLowerCase());
   if(falta.length) out.push(`Informe clima e condição de trabalho (${falta.join(", ")}).`);
   return out;
@@ -1277,6 +1278,7 @@ function issues3(d=day()){
   if(!d.equipes.length) out.push("Crie pelo menos uma equipe.");
   d.equipes.forEach(eq=>{ const nm=eqNome(eq);
     if(!eq.rec) out.push(`${nm}: escolha o recurso.`);
+    if(!encEq(eq)) out.push(`${nm}: preencha o encarregado da equipe.`);
     if(!eq.membros.length) out.push(`${nm}: coloque pelo menos uma pessoa.`);
     if(!eq.ordens.length) out.push(`${nm}: adicione pelo menos uma ordem.`);
     eq.ordens.forEach((o,i)=>{ const e=ordErr(o); if(e) out.push(`${nm}, ordem ${o.ordem||i+1}: ${e.charAt(0).toLowerCase()+e.slice(1)}`);
@@ -1337,14 +1339,14 @@ function html2(){
   const parado=periodosT2(d).some(([k])=>r.cond[k] && r.cond[k]!=="Normal");
   return `<section class="card"><h2>Dia trabalhado ${chip}</h2>
     <div class="grid"><label class="f">Data<input type="date" id="fData" value="${trocaData?trocaData.para:curDate}"></label>
-    <label class="f">Encarregado<input type="text" id="fEnc" value="${esc(S.enc||"")}" placeholder="Seu nome" autocomplete="name"></label></div>
+    <span class="hint" style="align-self:end">O encarregado agora é informado em cada equipe, na tela 3.</span></div>
     ${trocaHTML()}
     <div class="row"><button class="btn small" id="bRepeat" ${prev?"":"disabled"}>Repetir último dia</button><span class="hint">${prev?"Copia as equipes e ordens de "+prev.split("-").reverse().join("/"):"Nenhum dia anterior salvo"}</span></div></section>
   <section class="card"><h2>Condições do dia</h2>
     ${periodosT2(d).map(([k,nome])=>`<div class="per"><span class="pl">${nome}</span><span class="hint">Clima</span>${seg("cl",k,CLIMAS,r.clima[k])}<span class="hint">Condição de trabalho</span>${seg("cn",k,CONDS,r.cond[k])}</div>`).join("")}
     <label class="chk"><input type="checkbox" id="fNoite" ${r.noite||noiteObrig?"checked":""} ${noiteObrig?"disabled":""}> Teve trabalho à noite / madrugada${noiteObrig?" (tem equipe com horário à noite)":""}</label>
     ${parado?`<div class="issue warn">Teve paralisação: na tela 4, cada equipe vai descrever o que parou, o motivo e o horário, como ocorrência.</div>`:""}
-    ${limparHTML(2,"Apagar o encarregado e as condições do dia?")}
+    ${limparHTML(2,"Apagar as condições do dia?")}
   </section>${errosHTML(2)}`;
 }
 
@@ -1370,12 +1372,14 @@ function html3(){
     <section class="card"><h2>Pessoas disponíveis <span class="mono">${disp.length}</span></h2>
     <p class="hint">Marque quem trabalhou junto e crie a equipe. Quem já está com o dia completo sai desta lista.</p>
     ${pessoasHTML}</section>`;
-  const eqHTML = d.equipes.map(eq=>{ const ls=linhasEq(d,eq), sv=servEq(eq);
+  const dlEnc = `<datalist id="dlEnc">${[...new Set([...d.equipes.map(encEq).filter(Boolean), ...funcs().map(f=>f.nome)])].map(n=>`<option value="${esc(n)}">`).join("")}</datalist>`;
+  const eqHTML = dlEnc + d.equipes.map(eq=>{ const ls=linhasEq(d,eq), sv=servEq(eq);
     return `<div class="eqcard" data-eqc="${eq.id}">
       <div class="eqhead"><h3>${eqNome(eq)} · ${esc(eq.rec||"sem recurso")}</h3><span class="row"><span class="chip info">${eq.membros.length} ${eq.membros.length===1?"pessoa":"pessoas"} · ${durTxt(hhDe(ls))}</span>
         <button class="btn small ghost danger" data-rmeq="${eq.id}">${confRm==="eq:"+eq.id?"Confirmar remoção":"Remover recurso"}</button></span></div>
       <div class="grid"><span class="hint" style="align-self:end">Modalidade: <b>${esc(eq.mod||"—")}</b>${eq.rec?` · previsto na base: ${BES.qPadrao(eq.mod,eq.rec)}`:""}</span>
         <label class="f">Pessoas no recurso hoje<input value="${eq.membros.length}" readonly tabindex="-1"></label></div>
+      <label class="f">Encarregado da equipe<input type="text" data-eqenc="${eq.id}" value="${esc(eq.enc||"")}" list="dlEnc" placeholder="Nome do encarregado desta equipe" autocomplete="off"></label>
       <div class="mchips">${eq.membros.map(n=>`<span class="mchip">${esc(n)}<button type="button" data-rmm="${eq.id}" data-nome="${esc(n)}" aria-label="Tirar ${esc(n)} da equipe">×</button></span>`).join("") || `<span class="hint">Marque pessoas acima e toque em “Colocar na ${eqNome(eq)}”.</span>`}</div>
       ${eq.ordens.map((o,i)=>{ const lo=ls.filter(l=>l.ok===o.k), alerta=lo.some(l=>l.custom||lineFlags(l,d.linhas).some(f=>f[0]!=="info"));
         const SV=servicos(), areas = BES.areas;
@@ -1492,7 +1496,7 @@ function html5(){
   const chip = !ult ? `<span class="chip warn">Não enviado</span>` : ult.status==="pendente" ? `<span class="chip warn">Aguardando internet · ${hora}</span>` : ult.status==="app" ? `<span class="chip info">Aberto no e-mail do aparelho ${ev.length}x · ${hora}</span>` : `<span class="chip ok">Entregue ${ev.length}x · último ${hora}</span>`;
   const r=d.rdo;
   return `<section class="card"><h2>Resumo do dia</h2>
-      <div class="pvgrid"><label class="f">Data (toque para corrigir)<input type="date" id="fData" value="${trocaData?trocaData.para:curDate}"></label><div><span class="hint">Encarregado</span><b>${esc(S.enc||"—")}</b></div>
+      <div class="pvgrid"><label class="f">Data (toque para corrigir)<input type="date" id="fData" value="${trocaData?trocaData.para:curDate}"></label><div><span class="hint">Encarregado(s)</span><b>${esc(encDia(d)||"—")}</b></div>
       <div><span class="hint">Pessoas</span><b>${new Set(lin.map(pkey)).size}</b></div><div><span class="hint">Horas-homem</span><b>${durTxt(hhDe(lin))}</b></div></div>
       ${trocaHTML()}
       <p class="hint">${periodosT2(d).map(([k,n])=>`${n}: ${esc(r.clima[k]||"—")}, ${esc(r.cond[k]||"—")}`).join(" · ")}</p></section>
@@ -1529,7 +1533,7 @@ function proximo(){
 }
 function limparTela(p){
   const d=day();
-  if(p===2){ d.rdo={clima:{}, cond:{}, parada:"", noite:false}; S.enc=""; }
+  if(p===2){ d.rdo={clima:{}, cond:{}, parada:"", noite:false}; }
   if(p===3){ (d.anexos||[]).forEach(a=>idbDel("anexos",a.id)); d.anexos=[]; d.equipes=[]; d.linhas=[]; d.ordens={}; d.status={}; }
   if(p===4){ d.equipes.forEach(eq=>eq.rdo={ord:{}, ocorr:[], equip:[], semOcorr:false}); (d.anexos||[]).forEach(a=>idbDel("anexos",a.id)); d.anexos=[]; }
   confLimpar=null; save(); renderApont(); toast("Tela limpa.");
@@ -1537,7 +1541,7 @@ function limparTela(p){
 function repeat(){
   const p=lastDay(); if(!p) return; const src=migrar(S.dias[S.empresa+"|"+p]), d=day();
   if(d.equipes.length){ toast("Este dia já tem equipes. Use “Limpar tela” na tela 3 antes de repetir."); return; }
-  src.equipes.forEach(se=>{ const eq=novaEquipe(d); eq.membros=[...se.membros]; eq.mod=se.mod||""; eq.rec=se.rec||""; eq.qtd=se.qtd||1; eq.ordens=se.ordens.map(o=>({...o, k:uid()}));
+  src.equipes.forEach(se=>{ const eq=novaEquipe(d); eq.membros=[...se.membros]; eq.mod=se.mod||""; eq.rec=se.rec||""; eq.qtd=se.qtd||1; eq.enc=se.enc||""; eq.ordens=se.ordens.map(o=>({...o, k:uid()}));
     eq.rdo.equip=(se.rdo.equip||[]).map(e=>({...e, id:uid(), ini:null, fim:null})); });
   d.rdo.noite=!!(src.rdo&&src.rdo.noite);
   syncTudo(d); save(); passo=3; renderApont(); window.scrollTo({top:0}); toast("Equipes e ordens copiadas de "+p.split("-").reverse().join("/")+". Confira quem faltou ou mudou.");
@@ -1593,7 +1597,7 @@ document.addEventListener("click", ev=>{
     case "bRepeat": repeat(); break;
     case "bTodosDisp": document.querySelectorAll("#people input").forEach(i=>i.checked=true); document.querySelectorAll("#people .person").forEach(p=>p.classList.add("on")); break;
     case "bNovaEq": { const nomes=marcados(), nv=S.esNovo||{}; if(!nv.rec){ toast("Escolha a modalidade e o recurso."); return; } if(!nomes.length){ toast("Marque as pessoas na lista de disponíveis."); return; }
-      const eq=novaEquipe(d); eq.mod=nv.mod; eq.rec=nv.rec; colocar(eq, nomes); S.esNovo={mod:nv.mod, rec:""}; syncTudo(d); save(); renderApont(); const c=document.querySelector(`[data-eqc="${eq.id}"]`); c && c.scrollIntoView({behavior:"smooth",block:"start"}); toast(eqNome(eq)+" criada. Preencha a ordem."); break; }
+      const eq=novaEquipe(d); eq.mod=nv.mod; eq.rec=nv.rec; eq.enc=(S.enc||"").trim(); colocar(eq, nomes); S.esNovo={mod:nv.mod, rec:""}; syncTudo(d); save(); renderApont(); const c=document.querySelector(`[data-eqc="${eq.id}"]`); c && c.scrollIntoView({behavior:"smooth",block:"start"}); toast(eqNome(eq)+" criada. Preencha a ordem."); break; }
     case "bGen": generate(); break;
     case "bMail": sendMail(); break;
     case "bMailApp": sendViaApp(); break;
@@ -1601,6 +1605,7 @@ document.addEventListener("click", ev=>{
 });
 document.addEventListener("change", ev=>{
   const t=ev.target; if(!t.closest || !t.closest("#vApont")) return; const d=day(), ds=t.dataset;
+  if(ds.eqenc){ const eq=findEq(ds.eqenc); if(eq){ eq.enc=t.value.trim(); t.value=eq.enc; save(); renderApont(); } return; }
   if(t.id==="esMod"){ const marc=marcados(); S.esNovo={mod:t.value, rec:""}; save(); renderApont(); remarcar(marc); return; }
   if(t.id==="esRec"){ const marc=marcados(); S.esNovo.rec=t.value; save(); renderApont(); remarcar(marc); return; }
   if(ds.es){ const eq=findEq(ds.eq), o=eq.ordens.find(x=>x.k===ds.k);
@@ -1642,6 +1647,7 @@ document.addEventListener("change", ev=>{
 document.addEventListener("input", ev=>{
   const t=ev.target; if(!t.closest || !t.closest("#vApont")) return; const d=day(), ds=t.dataset;
   if(t.id==="fEnc"){ S.enc=t.value; save(); return; }
+  if(t.dataset && t.dataset.eqenc){ const eq=findEq(t.dataset.eqenc); if(eq){ eq.enc=t.value; S.enc=t.value; save(); } return; }
   if(t.id==="fParada"){ d.rdo.parada=t.value; save(); return; }
   if(t.id==="fMotivo"){ d.motivo=t.value; save(); return; }
   if(ds.eo==="ordem"){ const v=t.value.replace(/\D/g,""); if(v!==t.value) t.value=v; return; }

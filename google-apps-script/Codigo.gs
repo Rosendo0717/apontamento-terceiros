@@ -148,7 +148,7 @@ function receberEnvio_(p) {
 
   const linhas = p.linhas.map(l => (l = l || {}, [txt_(p.id), agora, envioN, 'VÁLIDO', p.empresa, "'" + p.data, l.mat ? "'" + String(l.mat) : '', txt_(l.nome),
     txt_(l.entrada), txt_(l.saidaAlm), txt_(l.voltaAlm), txt_(l.saida), txt_(l.total), txt_(l.ordem), txt_(l.setor), txt_(l.solicitante), txt_(l.desc),
-    txt_(l.status), txt_(l.obs), txt_(p.encarregado), txt_(p.motivo), txt_(l.equipe), txt_(l.ltIni), txt_(l.ltFim), txt_(l.ltTempo),
+    txt_(l.status), txt_(l.obs), txt_(l.encarregado || p.encarregado), txt_(p.motivo), txt_(l.equipe), txt_(l.ltIni), txt_(l.ltFim), txt_(l.ltTempo),
     txt_(l.modalidade), txt_(l.recurso), txt_(l.local), txt_(l.fora), entressafra ? 'ENTRESSAFRA' : 'SAFRA']));
   if (linhas.length) base.getRange(base.getLastRow() + 1, 1, linhas.length, linhas[0].length).setValues(linhas);
 
