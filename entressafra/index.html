@@ -284,7 +284,7 @@ textarea{resize:vertical;min-height:64px}
 <script src="../rdo-assets.js"></script>
 <script>
 const BASE = {"empresas":{"Montec":{"funcionarios":[{"nome":"Ademir Maciel Calixto","mat":"TR109324"},{"nome":"Almir Antonio de Moura","mat":"TR099735"},{"nome":"André Alves dos Santos","mat":"TR105192"},{"nome":"César Alves dos Santos","mat":"TR105179"},{"nome":"Edson Ramos da Rocha","mat":"TR083795"},{"nome":"Edvaldo Brito de Souza","mat":"TR112062"},{"nome":"João de Paula Santos","mat":"TR105997"},{"nome":"Julio Cesar Zonzini Martins","mat":"TR111017"},{"nome":"Marcos Fabiano Palhano Gomes","mat":"TR104273"},{"nome":"Rogério Batista","mat":"TR103624"},{"nome":"Sérgio Alves dos Santos","mat":"TR104676"},{"nome":"Wanderley Ferreira dos Reis","mat":"TR104674"},{"nome":"Yago Carvalho dos Santos","mat":"TR108904"}],"ordens":[]},"Jato Dois Irmãos":{"funcionarios":[{"nome":"Ademar da Paixão"},{"nome":"Bruno C. da Silva"},{"nome":"Carlos M. Silva dos Santos"},{"nome":"Daniel A. Mendonça"},{"nome":"Eduardo de Jesus"},{"nome":"Edvaldo S. Santos"},{"nome":"Elivelto da Silva Sacramento"},{"nome":"José Nauey"},{"nome":"Rodrigo J. O. Queiroz"},{"nome":"Wesley da Silva Sousa"}],"ordens":[]},"Equipe Instalações":{"funcionarios":[],"ordens":[]},"Peraçolli":{"funcionarios":[{"nome":"Robson"},{"nome":"Dislaino"}],"ordens":[]}},"setores":["Caldeira 2","Caldeiraria","ETEL","Evaporação","Fermentação","Fermentação (Destilaria)","Filtro Prensa","Fábrica de Açúcar","Graneleiro","Indústria","Laboratório","Levedura","Moenda","Moenda A","Portaria","Tratamento de Caldo","VLC"],"solicitantes":["Agnaldo","Alessandro","Bruno Ferreira","Danilo Bessa","Everton Pinheiro","Fabiano","Galinia","Jilson","Julio","Lucas Gama","Roberta","Rogério (Elétrica)"]};
-const J = {entrada:420, almIni:690, almFim:750, saida:1008, tol:15}; // minutos: 07:00, 11:30, 12:30, 16:48
+const J = {entrada:450, almIni:690, almFim:750, saida:1080, tol:15}; // minutos: 07:30, 11:30, 12:30, 18:00
 const SLUG = {"Montec":"montec","Jato Dois Irmãos":"jato","Equipe Instalações":"equipe","Peraçolli":"peracolli"};
 const KEY = "apontEntressafra.v1";
 const DESTINO_EMAIL = "pcm@linsagro.com.br";
@@ -293,7 +293,7 @@ const ENVIO_CHAVE = "apont-terceiros-2026";
 const $ = id => document.getElementById(id);
 const esc = s => String(s ?? "").replace(/[&<>"]/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
 const hm = m => { if(m==null||isNaN(m)) return ""; m=((m%1440)+1440)%1440; return String(Math.floor(m/60)).padStart(2,"0")+":"+String(m%60).padStart(2,"0"); };
-const EARLY = 360; // 06:00 — entrada entre 06:00 e 06:59 conta como 07:00; antes disso é serviço de madrugada
+const EARLY = 360; // 06:00 — entrada entre 06:00 e o início da jornada conta como o início (07:30); antes disso é serviço de madrugada
 const isEarly = m => m>=EARLY && m<J.entrada;
 const norm = l => { const oc=l.out%1440; l.out = oc<=l.in ? oc+1440 : oc; }; // saída menor que a entrada = terminou no dia seguinte
 const toMin = s => { if(!s) return null; const [h,m]=s.split(":").map(Number); return h*60+m; };
@@ -473,7 +473,7 @@ function lineFlags(l, all){
   else if(!later && l.out < J.saida-J.tol) f.push(["warn","Saída antes de "+hm(J.saida-J.tol)]);
   if(l.out > 1440) f.push(["info","Termina no dia seguinte"]);
   if(total(l) > 960) f.push(["warn","Mais de 16h no dia: confira"]);
-  if(l.adj) f.push(["info","Entrada contada 07:00"]);
+  if(l.adj) f.push(["info","Entrada contada "+hm(J.entrada)]);
   return f;
 }
 
@@ -1214,7 +1214,7 @@ function novaOrdem(eq){
   const o={k:uid(), ordem:"", setor:"", solicitante:"", local:"", sk:"", fora:false, desc:"", status:"Em andamento", in:J.entrada, out:J.saida, alm:true};
   const ult=eq.ordens[eq.ordens.length-1];
   if(ult){
-    if(ult.out===J.saida && ult.in<J.almIni){ ult.out=J.almIni; ult.alm=false; toast("A ordem anterior ficou de "+hm(ult.in)+" às 11:30 e a nova de 12:30 às 16:48. Ajuste se for diferente."); }
+    if(ult.out===J.saida && ult.in<J.almIni){ ult.out=J.almIni; ult.alm=false; toast("A ordem anterior ficou de "+hm(ult.in)+" às 11:30 e a nova de 12:30 às "+hm(J.saida)+". Ajuste se for diferente."); }
     o.in = ult.out===J.almIni ? J.almFim : ult.out; o.out = o.in<J.saida ? J.saida : o.in+60; o.alm = o.in<J.almIni;
   }
   eq.ordens.push(o); return o;
@@ -1624,13 +1624,13 @@ document.addEventListener("change", ev=>{
   if(ds.elt){ const o=findEq(ds.eq).ordens.find(x=>x.k===ds.k); o[ds.elt] = t.value ? toMin(t.value) : null; syncTudo(d); save(); renderApont(); return; }
   if(ds.et){ const o=findEq(ds.eq).ordens.find(x=>x.k===ds.k);
     if(ds.et==="alm") o.alm=t.checked;
-    else { let m=toMin(t.value); if(m==null) return; if(ds.et==="in"){ if(isEarly(m)){ m=J.entrada; o.adj=true; toast("Entrada entre 06:00 e 07:00 conta como 07:00"); } else o.adj=false; }
+    else { let m=toMin(t.value); if(m==null) return; if(ds.et==="in"){ if(isEarly(m)){ m=J.entrada; o.adj=true; toast("Entrada entre 06:00 e "+hm(J.entrada)+" conta como "+hm(J.entrada)); } else o.adj=false; }
       o[ds.et]=m; const oc=o.out%1440; o.out = oc<=o.in ? oc+1440 : oc; }
     syncTudo(d); save(); renderApont(); return; }
   const line=t.closest(".line"); if(line && ds.f){ const l=d.linhas.find(x=>x.id===line.dataset.id); if(!l) return;
     if(ds.f==="alm"){ l.alm=t.checked; l.custom=true; }
     if(ds.f==="in"||ds.f==="out"){ let m=toMin(t.value); if(m==null) return;
-      if(ds.f==="in" && isEarly(m)){ m=J.entrada; l.adj=true; toast("Entrada entre 06:00 e 07:00 conta como 07:00"); } else if(ds.f==="in") l.adj=false;
+      if(ds.f==="in" && isEarly(m)){ m=J.entrada; l.adj=true; toast("Entrada entre 06:00 e "+hm(J.entrada)+" conta como "+hm(J.entrada)); } else if(ds.f==="in") l.adj=false;
       l[ds.f]=m; norm(l); l.custom=true; }
     if(ds.f==="obs") l.obs=t.value.trim();
     save(); setTimeout(renderApont,0); return; }
